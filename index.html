@@ -173,6 +173,15 @@ button.btn{border:0;cursor:pointer}
 .ok a{display:block;text-align:center;text-decoration:none;font:900 30px/1 Big,'Arial Narrow',sans-serif;text-transform:uppercase;background:var(--red);padding:16px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero h1{animation:none}}
 </style>
+<script>
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();
+for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return}}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");
+ym(114862253,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});
+function goal(n){try{ym(114862253,"reachGoal",n)}catch(e){}}
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114862253" style="position:absolute;left:-9999px" alt=""></div></noscript>
 </head>
 <body>
 <main>
@@ -329,13 +338,13 @@ button.btn{border:0;cursor:pointer}
 <script>
 (function(){
   var d=document.querySelector('dialog.lead');
-  if(!d.showModal){[].forEach.call(document.querySelectorAll('[data-lead]'),function(b){b.onclick=function(){location.href='https://t.me/xaystyta'}});return}
+  if(!d.showModal){[].forEach.call(document.querySelectorAll('[data-lead]'),function(b){b.onclick=function(){goal('send_form');location.href='https://t.me/xaystyta'}});return}
   var f=d.querySelector('form'),ok=d.querySelector('.ok'),link=ok.querySelector('a');
   [].forEach.call(document.querySelectorAll('[data-lead]'),function(a){
     a.setAttribute('aria-haspopup','dialog');
     a.addEventListener('click',function(){
       if(!ok.hidden){f.reset();ok.hidden=true;f.hidden=false}
-      d.showModal();
+      goal('open_form');d.showModal();
     });
   });
   d.querySelector('.x').addEventListener('click',function(){d.close()});
@@ -348,7 +357,7 @@ button.btn{border:0;cursor:pointer}
     var text='Здравствуйте! Хочу записаться на аудит.\n\nСсылка на проект: '+v('project')+'\nЧто продаю: '+v('product')+'\nЧистая прибыль в месяц: '+v('profit')+'\nЧто мешает расти: '+v('problem');
     var url='https://t.me/xaystyta?text='+encodeURIComponent(text);
     link.href=url;f.hidden=true;ok.hidden=false;ok.focus();
-    link.click();
+    goal('send_form');link.click();
   });
 })();
 </script>

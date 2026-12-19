@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Планчик</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Планчик — план дня без насилия.">
+<meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Планчик">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --bg:#F5F5F7; --surface:#FFFFFF; --ink:#1D1D1F; --muted:#86868B; --line:rgba(60,60,67,.14);
+  --accent:#2E7D4F; --on-accent:#FFFFFF; --accent-soft:rgba(46,125,79,.11);
+  --warn-bg:rgba(255,159,10,.16); --warn-fg:#9A5B00; --late:#D70015;
+  --glass:rgba(255,255,255,.78); --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);
+  --font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#000; --surface:#1C1C1E; --ink:#F5F5F7; --muted:#8E8E93; --line:rgba(235,235,245,.14);
+    --accent:#4CC47C; --on-accent:#00170A; --accent-soft:rgba(76,196,124,.16);
+    --warn-bg:rgba(255,159,10,.20); --warn-fg:#FFC15A; --late:#FF6961;
+    --glass:rgba(28,28,30,.82); --shadow:0 8px 24px rgba(0,0,0,.5); color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--font);letter-spacing:-.011em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(120px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:6px}
+.kicker{font-size:13px;font-weight:500;color:var(--muted)}
+h1{font-size:34px;font-weight:700;letter-spacing:-.035em;line-height:1.1;margin:2px 0 0}
+h2{font-size:28px;font-weight:700;letter-spacing:-.03em;margin:4px 0 14px}
+.count{min-width:92px;text-align:right}
+.count-num{font-size:26px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.count-num .of{color:var(--muted);font-weight:500}
+.bar{height:3px;border-radius:2px;background:var(--line);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.note{background:var(--warn-bg);color:var(--warn-fg);border-radius:14px;padding:10px 14px;margin:14px 0 0;font-size:14px}
+.sec{font-size:13px;font-weight:600;color:var(--muted);margin:26px 4px 8px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.sec small{font-weight:400}
+.card{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px}
+.list{list-style:none;margin:0;padding:0;background:var(--surface);border-radius:18px;box-shadow:var(--shadow)}
+.row{border-bottom:.5px solid var(--line);display:flex;align-items:flex-start;gap:12px;padding:14px 12px 14px 16px}
+.row:last-child{border-bottom:0}
+.tick{flex:none;width:28px;height:28px;margin-top:-1px;border-radius:50%;border:1.5px solid var(--muted);background:transparent;display:grid;place-items:center;color:transparent;padding:0;cursor:pointer}
+.tick svg{width:14px;height:14px}
+.row.done .tick{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.body{flex:1;min-width:0;cursor:pointer}
+.title{font-weight:500;font-size:16px;letter-spacing:-.014em;overflow-wrap:anywhere}
+.row.done .title{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.sub{color:var(--muted);font-size:13.5px;margin-top:2px;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:12px;color:var(--muted)}
+.meta .proj{color:var(--accent);font-weight:500}
+.meta .late{color:var(--late);font-weight:500}
+.meta .pill{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:0 8px;font-weight:500}
+.ahead{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--muted)}
+.ahead button{padding:2px 10px;min-width:30px}
+button{font:inherit;font-size:14px;font-weight:500;color:var(--accent);background:var(--accent-soft);border:0;border-radius:999px;padding:9px 16px;cursor:pointer;transition:transform .1s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:default}
+button.solid{background:var(--accent);color:var(--on-accent);font-weight:600}
+button.plain{background:transparent;padding:6px 8px}
+button.danger{color:var(--late);background:transparent}
+.timer{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.timer .t{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.timer .h{font-size:13px;color:var(--muted)}
+.timer .btns{display:flex;gap:6px}
+.closeday{margin-top:16px;text-align:center}
+.closeday p{color:var(--muted);font-size:13.5px;margin:8px 0 0}
+.empty{text-align:center;color:var(--muted);padding:26px 16px}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--glass);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border-top:.5px solid var(--line);z-index:10}
+.tabs button{flex:1;max-width:120px;background:transparent;color:var(--muted);border-radius:12px;padding:8px 4px;font-size:12.5px}
+.tabs button[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;padding:0;font-size:28px;line-height:56px;font-weight:400;background:var(--accent);color:var(--on-accent);box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:11}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom,0px));z-index:21;box-shadow:0 -10px 40px rgba(0,0,0,.2);animation:up .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet h3{margin:0 0 4px;font-size:18px;letter-spacing:-.02em}
+.sheet .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+.field{display:block;margin-bottom:12px}
+.field span{display:block;font-size:12.5px;color:var(--muted);margin:0 4px 4px}
+.field input,.field select,.field textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:0;border-radius:12px;padding:12px;box-shadow:inset 0 0 0 .5px var(--line);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.field textarea{min-height:70px;resize:vertical}
+.two{display:flex;gap:10px}.two .field{flex:1;min-width:0}
+.check{display:flex;gap:10px;align-items:flex-start;margin:4px 4px 14px;font-size:14px}
+.check input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--accent)}
+.check small{display:block;color:var(--muted);font-size:12.5px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.actions .grow{flex:1}
+.rules{margin:0;padding:0;list-style:none}
+.rules li{padding:12px 0;border-bottom:.5px solid var(--line)}
+.rules li:last-child{border-bottom:0}
+.rules b{display:block;font-weight:600;margin-bottom:2px}
+.rules span{color:var(--muted);font-size:14px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);font-size:13.5px;font-weight:500;padding:9px 16px;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;text-align:center}
+.toast.on{opacity:1}
+.stack>*+*{margin-top:10px}
+.muted{color:var(--muted)}
+textarea.out{width:100%;min-height:120px;font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:0;border-radius:14px;padding:10px;box-shadow:var(--shadow);margin-top:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- СЕГОДНЯ -->
+  <section id="vToday">
+    <header class="head">
+      <div><div class="kicker" id="kicker"></div><h1 id="date"></h1></div>
+      <div class="count" aria-live="polite">
+        <div class="count-num"><span id="nDone">0</span><span class="of"> / <span id="nAll">0</span></span></div>
+        <div class="bar"><i id="fill"></i></div>
+      </div>
+    </header>
+    <div class="note" id="lateNote" hidden></div>
+
+    <div class="sec">Время <small id="minLabel"></small></div>
+    <div class="card timer">
+      <div><div class="t" id="tVal">0 ч 00 мин</div><div class="h" id="tHint"></div></div>
+      <div class="btns">
+        <button type="button" id="tMinus" aria-label="Минус 15 минут">−15</button>
+        <button type="button" id="tPlus" aria-label="Плюс 15 минут">+15</button>
+        <button type="button" class="solid" id="tRun">Старт</button>
+      </div>
+    </div>
+
+    <div id="planBox"></div>
+
+    <div class="closeday" id="closeBox" hidden>
+      <button type="button" class="solid" id="closeBtn">Закрыть день</button>
+      <p id="closeHint"></p>
+    </div>
+    <div class="card empty" id="emptyPlan" hidden>
+      <div id="emptyText">Задач пока нет. Нажми «+», чтобы добавить первую.</div>
+      <div style="margin-top:12px"><button type="button" id="buildBtn">Собрать план</button></div>
+    </div>
+  </section>
+
+  <!-- ВСЕ ЗАДАЧИ -->
+  <section id="vAll" hidden>
+    <div class="kicker">Всё, что впереди</div>
+    <h2>Задачи</h2>
+    <div id="allBox"></div>
+  </section>
+
+  <!-- АРХИВ -->
+  <section id="vArch" hidden>
+    <div class="kicker">Что уже сделано</div>
+    <h2>Выполненные задачи</h2>
+    <div id="archBox"></div>
+  </section>
+
+  <!-- ПРАВИЛА -->
+  <section id="vRules" hidden>
+    <div class="kicker">Как это работает</div>
+    <h2>Правила</h2>
+    <div class="card"><ul class="rules" id="rulesList"></ul></div>
+
+    <div class="sec">Минимум часов в день</div>
+    <div class="card">
+      <div class="two"><label class="field" style="margin:0"><span>Часов</span><input id="minH" type="number" min="0" max="12" step="0.5" inputmode="decimal"></label></div>
+    </div>
+
+    <div class="sec">Данные</div>
+    <div class="card stack">
+      <div class="muted" style="font-size:13.5px">Задачи хранятся только на этом устройстве, в этом браузере. Раз в неделю сохраняй копию: если почистить браузер или сменить телефон, без копии всё пропадёт.</div>
+      <div class="actions">
+        <button type="button" id="expBtn">Сохранить копию</button>
+        <button type="button" id="impBtn">Загрузить копию</button>
+        <input type="file" id="impFile" accept="application/json,.json" hidden>
+      </div>
+      <div class="actions">
+        <button type="button" id="repBtn">Скопировать итог дня</button>
+      </div>
+      <textarea class="out" id="outBox" readonly hidden></textarea>
+      <div class="actions"><button type="button" class="danger" id="wipeBtn">Стереть всё</button></div>
+    </div>
+    <p class="muted" style="font-size:12.5px;margin:18px 4px">Совет: на айфоне открой страницу в Safari, нажми «Поделиться» → «На экран Домой». Так Планчик открывается как приложение, и данные держатся надёжнее.</p>
+  </section>
+</main>
+
+<button type="button" class="fab" id="fab" aria-label="Новая задача">+</button>
+
+<nav class="tabs" aria-label="Разделы">
+  <button type="button" data-v="vToday" aria-current="page">Сегодня</button>
+  <button type="button" data-v="vAll">Задачи</button>
+  <button type="button" data-v="vArch">Архив</button>
+  <button type="button" data-v="vRules">Правила</button>
+</nav>
+
+<div class="scrim" id="scrim" hidden></div>
+<form class="sheet" id="form" autocomplete="off" hidden>
+  <h3 id="fTitle">Новая задача</h3>
+  <p class="hint" id="fHint"></p>
+  <label class="field"><span>Что сделать</span><input id="fName" type="text" required maxlength="200"></label>
+  <label class="field"><span>Первый шаг или заметка</span><input id="fNote" type="text" maxlength="300"></label>
+  <div class="two">
+    <label class="field"><span>Проект</span><input id="fProj" type="text" list="projList" maxlength="40" placeholder="необязательно"></label>
+    <label class="field"><span>Дедлайн</span><input id="fDue" type="date"></label>
+  </div>
+  <datalist id="projList"></datalist>
+  <label class="field"><span>Повторять</span>
+    <select id="fRep">
+      <option value="">Не повторять</option>
+      <option value="daily">Каждый день</option>
+      <option value="weekdays">По будням</option>
+      <option value="weekly">Каждую неделю</option>
+      <option value="monthly">Каждый месяц</option>
+    </select>
+  </label>
+  <label class="check"><input type="checkbox" id="fPost"><span>Это публикация (пост, тред, рилс)<small>Поставил в отложку — значит, сделано.</small></span></label>
+  <div class="actions">
+    <button type="submit" class="solid grow" id="fSave">Добавить</button>
+    <button type="button" id="fCancel">Отмена</button>
+  </div>
+  <div class="actions" id="fExtra" hidden>
+    <button type="button" id="fMove">Перенести на завтра</button>
+    <button type="button" class="danger" id="fDel">Удалить</button>
+  </div>
+</form>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY = "planchik-v1";
+var MIN_TASKS = 5;
+var CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var REP = { daily: "каждый день", weekdays: "по будням", weekly: "каждую неделю", monthly: "каждый месяц" };
+
+/* Тексты правил. Их можно переписать своим голосом, логика от них не зависит. */
+var RULES = [
+  ["4 часа — минимум, а не норма", "Набрал минимум — день уже засчитан. Всё, что сверху, по желанию, а не по долгу."],
+  ["В плане минимум 5 задач", "Если на сегодня меньше пяти, Планчик сам добирает ближайшие по дедлайну."],
+  ["Отложка = сделано", "Пост или тред, поставленный в отложку, засчитывается как выполненный. Наделал публикаций впрок — эти дни закрыты."],
+  ["Днём задачи не подкидываются", "Новую задачу можно записать в любой момент, но в сегодняшний план она не попадёт. Сначала закрой день, потом решай, что добавить."],
+  ["Следующий день открывается после закрытия этого", "Пока не закрыт текущий план, новый не начинается. Закрыл раньше — можно браться за завтрашний."],
+  ["Сделанное уходит в архив", "Выполненное переезжает в «Выполненные задачи». Повторяющиеся задачи остаются и получают новую дату."]
+];
+
+var $ = function(id){ return document.getElementById(id); };
+var pad = function(n){ return String(n).padStart(2, "0"); };
+var memOnly = false;
+
+/* ---------- даты ---------- */
+function iso(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+function fromIso(s){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? new Date(+m[1], +m[2]-1, +m[3]) : null; }
+function todayIso(){ return iso(new Date()); }
+function addDays(s, n){ var d = fromIso(s); d.setDate(d.getDate() + n); return iso(d); }
+function maxIso(a, b){ return a > b ? a : b; }
+function short(s){ var d = fromIso(s); return d ? pad(d.getDate()) + "." + pad(d.getMonth()+1) : ""; }
+function longDate(s){ return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long" }).format(fromIso(s)); }
+function weekday(s, len){ return new Intl.DateTimeFormat("ru-RU", { weekday: len || "long" }).format(fromIso(s)); }
+function cap(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+/* ---------- хранилище ---------- */
+var S;
+function fresh(){ return { v: 1, tasks: [], archive: [], days: [], day: null, settings: { minHours: 4 } }; }
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    S = normalize(raw ? JSON.parse(raw) : fresh());
+  }catch(e){ S = fresh(); memOnly = true; }
+}
+function normalize(x){
+  x = x || fresh();
+  x.tasks = Array.isArray(x.tasks) ? x.tasks : []; x.archive = Array.isArray(x.archive) ? x.archive : [];
+  x.days = Array.isArray(x.days) ? x.days : [];
+  x.settings = x.settings || { minHours: 4 };
+  if(typeof x.settings.minHours !== "number") x.settings.minHours = 4;
+  if(x.day && (!Array.isArray(x.day.plan) || !x.day.date)) x.day = null;
+  if(x.day){ x.day.done = x.day.done || {}; x.day.ahead = x.day.ahead || {}; x.day.minutes = x.day.minutes || 0; }
+  return x;
+}
+function save(){
+  if(memOnly) return;
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ memOnly = true; toast("Браузер не даёт сохранять. Сделай копию в «Правилах»."); }
+}
+function task(id){ for(var i = 0; i < S.tasks.length; i++) if(S.tasks[i].id === id) return S.tasks[i]; return null; }
+
+/* ---------- отбор плана ---------- */
+function byDue(a, b){
+  var da = a.due || "9999-99-99", db = b.due || "9999-99-99";
+  if(da !== db) return da < db ? -1 : 1;
+  return (a.created || 0) - (b.created || 0);
+}
+/* Правило «минимум 5»: всё со сроком на этот день или раньше, а если меньше пяти — добор ближайших по дедлайну. */
+function buildPlan(date){
+  var due = S.tasks.filter(function(t){ return t.due && t.due <= date; }).sort(byDue);
+  /* повторяющиеся в добор не берём: они вернутся сами в свой день */
+  var rest = S.tasks.filter(function(t){ return !(t.due && t.due <= date) && !t.repeat; }).sort(byDue);
+  return due.concat(rest.slice(0, Math.max(0, MIN_TASKS - due.length))).map(function(t){ return t.id; });
+}
+function openDay(date){
+  S.day = { date: date, plan: buildPlan(date), done: {}, ahead: {}, minutes: 0, runningSince: null, openedAt: Date.now() };
+  save();
+}
+function ensureDay(){
+  if(!S.day) openDay(todayIso());
+  /* задачи, удалённые из списка, убираем из плана */
+  S.day.plan = S.day.plan.filter(function(id){ return !!task(id); });
+}
+
+/* ---------- время ---------- */
+function minutesNow(){
+  var m = S.day.minutes;
+  if(S.day.runningSince) m += Math.floor((Date.now() - S.day.runningSince) / 60000);
+  return m;
+}
+function fmtMin(m){ return Math.floor(m / 60) + " ч " + pad(m % 60) + " мин"; }
+function stopTimer(){
+  if(S.day.runningSince){ S.day.minutes = minutesNow(); S.day.runningSince = null; }
+}
+
+/* ---------- повтор ---------- */
+function nextDue(t, base, times){
+  var d = base;
+  for(var i = 0; i < Math.max(1, times || 1); i++){
+    if(t.repeat === "daily") d = addDays(d, 1);
+    else if(t.repeat === "weekly") d = addDays(d, 7);
+    else if(t.repeat === "weekdays"){ do { d = addDays(d, 1); } while([0, 6].indexOf(fromIso(d).getDay()) !== -1); }
+    else if(t.repeat === "monthly"){ var x = fromIso(d); var day = x.getDate(); x.setMonth(x.getMonth() + 1); if(x.getDate() !== day) x.setDate(0); d = iso(x); }
+  }
+  return d;
+}
+
+/* ---------- закрытие дня ---------- */
+function planTasks(){ return S.day.plan.map(task).filter(Boolean); }
+function isDone(t){ return !!S.day.done[t.id]; }
+function closeDay(){
+  stopTimer();
+  var day = S.day, closedOn = todayIso(), doneTitles = [];
+  planTasks().forEach(function(t){
+    var how = day.done[t.id]; if(!how) return;
+    doneTitles.push(t.title);
+    S.archive.unshift({ id: uid(), title: t.title, project: t.project || "", day: day.date, closedOn: closedOn, post: !!t.post, repeat: t.repeat || "" });
+    if(t.repeat){
+      /* повторяющаяся остаётся и получает новую дату; для публикаций учитываем, на сколько вперёд стоит отложка */
+      var base = maxIso(t.due || day.date, day.date);
+      t.due = nextDue(t, base, t.post ? (day.ahead[t.id] || 1) : 1);
+    } else {
+      S.tasks = S.tasks.filter(function(x){ return x.id !== t.id; });
+    }
+  });
+  S.days.unshift({ date: day.date, minutes: day.minutes, done: doneTitles.length });
+  if(S.days.length > 400) S.days.length = 400;
+  if(S.archive.length > 3000) S.archive.length = 3000;
+  /* следующий день: завтра относительно закрытого, но не раньше сегодняшнего числа */
+  openDay(maxIso(addDays(day.date, 1), todayIso()));
+}
+
+/* ---------- отрисовка: Сегодня ---------- */
+function deadlineText(t, date){
+  if(!t.due) return { text: "без срока" };
+  if(t.due < date) return { text: "просрочено с " + short(t.due), late: true };
+  if(t.due === date) return { text: date === todayIso() ? "сегодня" : "срок в этот день" };
+  return { text: short(t.due) + ", " + weekday(t.due, "short") };
+}
+function rowFor(t, opts){
+  var li = document.createElement("li");
+  var done = opts.inPlan && isDone(t);
+  li.className = "row" + (done ? " done" : "");
+  if(opts.inPlan){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "tick"; b.innerHTML = CHECK;
+    b.setAttribute("aria-label", (done ? "Снять отметку: " : "Отметить: ") + t.title);
+    b.addEventListener("click", function(){ toggle(t); });
+    li.appendChild(b);
+  }
+  var body = document.createElement("div"); body.className = "body";
+  body.addEventListener("click", function(){ openForm(t); });
+  var ti = document.createElement("div"); ti.className = "title"; ti.textContent = t.title; body.appendChild(ti);
+  if(t.note){ var n = document.createElement("div"); n.className = "sub"; n.textContent = t.note; body.appendChild(n); }
+  var meta = document.createElement("div"); meta.className = "meta";
+  if(t.project){ var p = document.createElement("span"); p.className = "proj"; p.textContent = t.project; meta.appendChild(p); }
+  var dl = deadlineText(t, opts.date || todayIso());
+  var d = document.createElement("span"); d.textContent = dl.text; if(dl.late && !done) d.className = "late"; meta.appendChild(d);
+  if(t.repeat){ var r = document.createElement("span"); r.textContent = REP[t.repeat]; meta.appendChild(r); }
+  if(t.post){ var po = document.createElement("span"); po.className = "pill"; po.textContent = done ? "в отложке = сделано" : "публикация"; meta.appendChild(po); }
+  if(opts.tag){ var tg = document.createElement("span"); tg.className = "pill"; tg.textContent = opts.tag; meta.appendChild(tg); }
+  body.appendChild(meta);
+  if(done && t.post && t.repeat){
+    var a = document.createElement("div"); a.className = "ahead";
+    var k = S.day.ahead[t.id] || 1;
+    var minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−";
+    var plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+";
+    var lbl = document.createElement("span"); lbl.textContent = "Наперёд закрыто дней: " + k;
+    minus.disabled = k <= 1;
+    minus.addEventListener("click", function(e){ e.stopPropagation(); S.day.ahead[t.id] = Math.max(1, k - 1); save(); render(); });
+    plus.addEventListener("click", function(e){ e.stopPropagation(); S.day.ahead[t.id] = Math.min(60, k + 1); save(); render(); });
+    a.appendChild(lbl); a.appendChild(minus); a.appendChild(plus);
+    a.addEventListener("click", function(e){ e.stopPropagation(); });
+    body.appendChild(a);
+  }
+  li.appendChild(body);
+  return li;
+}
+function toggle(t){
+  if(S.day.done[t.id]) delete S.day.done[t.id];
+  else S.day.done[t.id] = t.post ? "otl" : "done";
+  save(); render();
+}
+function renderToday(){
+  var day = S.day, today = todayIso();
+  var label = day.date === today ? "план дня" : day.date > today ? "план на " + (day.date === addDays(today, 1) ? "завтра" : weekday(day.date)) : "день ещё не закрыт";
+  $("kicker").textContent = cap(weekday(day.date)) + " · " + label;
+  $("date").textContent = longDate(day.date);
+  var late = $("lateNote");
+  if(day.date < today){ late.hidden = false; late.textContent = "Этот план с " + longDate(day.date) + ". Новый день откроется, когда закроешь этот."; }
+  else if(day.date > today){ late.hidden = false; late.textContent = "Сегодняшний день закрыт. Это план на " + longDate(day.date) + ", отмечать можно уже сейчас."; }
+  else late.hidden = true;
+
+  var list = planTasks();
+  var n = list.filter(isDone).length;
+  $("nDone").textContent = n; $("nAll").textContent = list.length;
+  $("fill").style.width = list.length ? Math.round(n / list.length * 100) + "%" : "0";
+
+  var box = $("planBox"); box.replaceChildren();
+  var dueOnes = list.filter(function(t){ return t.due && t.due <= day.date; });
+  var fill = list.filter(function(t){ return dueOnes.indexOf(t) === -1; });
+  function group(title, small, items){
+    if(!items.length) return;
+    var s = document.createElement("div"); s.className = "sec"; s.textContent = title;
+    if(small){ var sm = document.createElement("small"); sm.textContent = small; s.appendChild(sm); }
+    var ul = document.createElement("ul"); ul.className = "list";
+    items.forEach(function(t){ ul.appendChild(rowFor(t, { inPlan: true, date: day.date })); });
+    box.appendChild(s); box.appendChild(ul);
+  }
+  group("Срок сегодня или раньше", "", dueOnes);
+  group("Ближайшие по сроку", dueOnes.length ? "добрано до пяти" : "", fill);
+
+  var all = list.length > 0 && n === list.length;
+  $("closeBox").hidden = !all;
+  if(all){
+    var m = minutesNow(), need = S.settings.minHours * 60;
+    $("closeHint").textContent = m >= need || need === 0
+      ? "Всё сделано. Закрой день, и откроется следующий."
+      : "Всё сделано. По времени " + fmtMin(m) + " из " + fmtMin(need) + " минимума, но закрыть день можно уже сейчас.";
+  }
+  $("emptyPlan").hidden = list.length > 0;
+  if(!list.length){
+    $("emptyText").textContent = S.tasks.length ? "В этом плане пусто, а задачи есть. Собери план из них." : "Задач пока нет. Нажми «+», чтобы добавить первую.";
+    $("buildBtn").hidden = !S.tasks.length;
+  }
+  renderTimer();
+}
+function renderTimer(){
+  var m = minutesNow(), need = Math.round(S.settings.minHours * 60);
+  $("tVal").textContent = fmtMin(m);
+  $("minLabel").textContent = "минимум " + fmtHours(S.settings.minHours);
+  $("tHint").textContent = need === 0 ? "минимум не задан" : m >= need ? "Минимум есть. Дальше только по желанию." : "до минимума " + fmtMin(need - m);
+  $("tRun").textContent = S.day.runningSince ? "Пауза" : "Старт";
+}
+function fmtHours(h){ return String(h).replace(".", ",") + " ч"; }
+
+/* ---------- отрисовка: Задачи ---------- */
+function renderAll(){
+  var box = $("allBox"); box.replaceChildren();
+  if(!S.tasks.length){ var e = document.createElement("div"); e.className = "card empty"; e.textContent = "Пока пусто. Нажми «+»."; box.appendChild(e); return; }
+  var inPlan = new Set(S.day.plan);
+  var sorted = S.tasks.slice().sort(byDue);
+  var groups = {}, order = [];
+  sorted.forEach(function(t){
+    var k = t.due || "none";
+    if(!groups[k]){ groups[k] = []; order.push(k); }
+    groups[k].push(t);
+  });
+  order.forEach(function(k){
+    var s = document.createElement("div"); s.className = "sec";
+    s.textContent = k === "none" ? "Без срока" : (cap(weekday(k, "short")) + ", " + longDate(k));
+    var ul = document.createElement("ul"); ul.className = "list";
+    groups[k].forEach(function(t){ ul.appendChild(rowFor(t, { inPlan: false, tag: inPlan.has(t.id) ? "в плане" : "" })); });
+    box.appendChild(s); box.appendChild(ul);
+  });
+}
+
+/* ---------- отрисовка: Архив ---------- */
+function renderArch(){
+  var box = $("archBox"); box.replaceChildren();
+  if(!S.archive.length){ var e = document.createElement("div"); e.className = "card empty"; e.textContent = "Здесь появится всё, что ты сделал, когда закроешь первый день."; box.appendChild(e); return; }
+  var byDay = {}, order = [];
+  S.archive.forEach(function(a){ if(!byDay[a.day]){ byDay[a.day] = []; order.push(a.day); } byDay[a.day].push(a); });
+  var mins = {}; S.days.forEach(function(d){ if(!(d.date in mins)) mins[d.date] = d.minutes; });
+  order.slice(0, 60).forEach(function(k){
+    var s = document.createElement("div"); s.className = "sec"; s.textContent = cap(weekday(k, "short")) + ", " + longDate(k);
+    var sm = document.createElement("small"); sm.textContent = byDay[k].length + " шт." + (mins[k] ? " · " + fmtMin(mins[k]) : ""); s.appendChild(sm);
+    var ul = document.createElement("ul"); ul.className = "list";
+    byDay[k].forEach(function(a){
+      var li = document.createElement("li"); li.className = "row done";
+      var body = document.createElement("div"); body.className = "body"; body.style.cursor = "default";
+      var ti = document.createElement("div"); ti.className = "title"; ti.textContent = a.title; body.appendChild(ti);
+      var meta = document.createElement("div"); meta.className = "meta";
+      if(a.project){ var p = document.createElement("span"); p.className = "proj"; p.textContent = a.project; meta.appendChild(p); }
+      if(a.post){ var po = document.createElement("span"); po.textContent = "публикация"; meta.appendChild(po); }
+      if(a.repeat){ var r = document.createElement("span"); r.textContent = "повторяется"; meta.appendChild(r); }
+      body.appendChild(meta); li.appendChild(body); ul.appendChild(li);
+    });
+    box.appendChild(s); box.appendChild(ul);
+  });
+}
+
+function renderRules(){
+  var ul = $("rulesList"); ul.replaceChildren();
+  RULES.forEach(function(r){
+    var li = document.createElement("li");
+    var b = document.createElement("b"); b.textContent = r[0];
+    var s = document.createElement("span"); s.textContent = r[1];
+    li.appendChild(b); li.appendChild(s); ul.appendChild(li);
+  });
+  $("minH").value = S.settings.minHours;
+}
+
+var view = "vToday";
+function render(){
+  ensureDay();
+  if(view === "vToday") renderToday();
+  if(view === "vAll") renderAll();
+  if(view === "vArch") renderArch();
+  if(view === "vRules") renderRules();
+}
+function show(v){
+  view = v;
+  ["vToday", "vAll", "vArch", "vRules"].forEach(function(x){ $(x).hidden = x !== v; });
+  document.querySelectorAll(".tabs button").forEach(function(b){ if(b.dataset.v === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  window.scrollTo(0, 0);
+  render();
+}
+
+/* ---------- форма ---------- */
+var editing = null;
+function projects(){
+  var set = {}; S.tasks.forEach(function(t){ if(t.project) set[t.project] = 1; });
+  S.archive.slice(0, 200).forEach(function(a){ if(a.project) set[a.project] = 1; });
+  return Object.keys(set).sort();
+}
+function openForm(t){
+  editing = t || null;
+  $("fTitle").textContent = t ? "Задача" : "Новая задача";
+  var dayOpen = S.day && S.day.plan.length && S.day.plan.some(function(id){ return !S.day.done[id]; });
+  $("fHint").textContent = t ? "" : (dayOpen ? "Запишу в список. В сегодняшний план она не попадёт: сначала закрой день." : "");
+  $("fHint").hidden = !$("fHint").textContent;
+  $("fName").value = t ? t.title : "";
+  $("fNote").value = t ? (t.note || "") : "";
+  $("fProj").value = t ? (t.project || "") : "";
+  $("fDue").value = t ? (t.due || "") : addDays(todayIso(), 1);
+  $("fRep").value = t ? (t.repeat || "") : "";
+  $("fPost").checked = t ? !!t.post : false;
+  $("fSave").textContent = t ? "Сохранить" : "Добавить";
+  $("fExtra").hidden = !t;
+  var dl = $("projList"); dl.replaceChildren();
+  projects().forEach(function(p){ var o = document.createElement("option"); o.value = p; dl.appendChild(o); });
+  $("form").hidden = false; $("scrim").hidden = false;
+  if(!t) setTimeout(function(){ $("fName").focus(); }, 60);
+}
+function closeForm(){ $("form").hidden = true; $("scrim").hidden = true; editing = null; }
+$("form").addEventListener("submit", function(e){
+  e.preventDefault();
+  var title = $("fName").value.trim(); if(!title) return;
+  var data = { title: title, note: $("fNote").value.trim(), project: $("fProj").value.trim(), due: $("fDue").value || "", repeat: $("fRep").value, post: $("fPost").checked };
+  if(data.repeat && !data.due) data.due = todayIso();
+  if(editing){ Object.assign(editing, data); toast("Сохранено"); }
+  else {
+    data.id = uid(); data.created = Date.now(); S.tasks.push(data);
+    var dayOpen = S.day.plan.length > 0;
+    toast(dayOpen ? "Записал. В план попадёт, когда закроешь этот день." : "Записал");
+  }
+  save(); closeForm(); render();
+});
+$("fCancel").addEventListener("click", closeForm);
+$("scrim").addEventListener("click", closeForm);
+document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !$("form").hidden) closeForm(); });
+$("fMove").addEventListener("click", function(){
+  if(!editing) return;
+  var t = editing;
+  /* перенос убирает задачу из текущего плана; замену в план не добираем — день не пополняется */
+  t.due = addDays(maxIso(S.day.date, todayIso()), 1);
+  S.day.plan = S.day.plan.filter(function(id){ return id !== t.id; });
+  delete S.day.done[t.id];
+  save(); closeForm(); render(); toast("Перенёс на " + short(t.due));
+});
+$("fDel").addEventListener("click", function(){
+  if(!editing) return;
+  if(!confirm("Удалить задачу «" + editing.title + "»?")) return;
+  var id = editing.id;
+  S.tasks = S.tasks.filter(function(t){ return t.id !== id; });
+  S.day.plan = S.day.plan.filter(function(x){ return x !== id; });
+  delete S.day.done[id];
+  save(); closeForm(); render(); toast("Удалено");
+});
+
+/* ---------- кнопки ---------- */
+$("fab").addEventListener("click", function(){ openForm(null); });
+document.querySelectorAll(".tabs button").forEach(function(b){ b.addEventListener("click", function(){ show(b.dataset.v); }); });
+$("closeBtn").addEventListener("click", function(){ closeDay(); render(); toast("День закрыт. Сделанное в архиве."); window.scrollTo(0, 0); });
+$("buildBtn").addEventListener("click", function(){ openDay(maxIso(S.day.date, todayIso())); render(); });
+$("tRun").addEventListener("click", function(){
+  if(S.day.runningSince) stopTimer(); else S.day.runningSince = Date.now();
+  save(); renderTimer();
+});
+$("tPlus").addEventListener("click", function(){ stopTimerKeep(15); });
+$("tMinus").addEventListener("click", function(){ stopTimerKeep(-15); });
+function stopTimerKeep(delta){
+  var running = !!S.day.runningSince;
+  stopTimer();
+  S.day.minutes = Math.max(0, S.day.minutes + delta);
+  if(running) S.day.runningSince = Date.now();
+  save(); render();
+}
+$("minH").addEventListener("change", function(){
+  var v = parseFloat(String($("minH").value).replace(",", "."));
+  if(!(v >= 0 && v <= 12)) v = 4;
+  S.settings.minHours = Math.round(v * 2) / 2; save(); renderRules(); toast("Минимум: " + fmtHours(S.settings.minHours));
+});
+
+function dayReport(){
+  var list = planTasks(), d = list.filter(isDone).map(function(t){ return t.title + (t.post ? " (отложка)" : ""); });
+  var u = list.filter(function(t){ return !isDone(t); }).map(function(t){ return t.title; });
+  return "Итог дня " + short(S.day.date) + ".\nСделано (" + d.length + "): " + (d.join("; ") || "ничего") + ".\nНе сделано (" + u.length + "): " + (u.join("; ") || "всё закрыто") + ".\nВремя: " + fmtMin(minutesNow()) + " при минимуме " + fmtHours(S.settings.minHours) + ".";
+}
+$("repBtn").addEventListener("click", function(){
+  var text = dayReport(), box = $("outBox");
+  var fallback = function(){ box.value = text; box.hidden = false; box.focus(); box.select(); };
+  try{ navigator.clipboard.writeText(text).then(function(){ box.hidden = true; toast("Итог скопирован"); }, fallback); }
+  catch(e){ fallback(); }
+});
+$("expBtn").addEventListener("click", function(){
+  var blob = new Blob([JSON.stringify(S, null, 1)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "planchik-" + todayIso() + ".json";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast("Копия сохранена в загрузки");
+});
+$("impBtn").addEventListener("click", function(){ $("impFile").click(); });
+$("impFile").addEventListener("change", function(){
+  var f = $("impFile").files[0]; if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try{
+      var data = JSON.parse(r.result);
+      if(!data || !Array.isArray(data.tasks) || !Array.isArray(data.archive)) throw 0;
+      if(!confirm("Заменить всё на этом устройстве данными из копии?")) return;
+      S = normalize(data);
+      save(); show("vToday"); toast("Копия загружена");
+    }catch(e){ toast("Это не похоже на копию Планчика"); }
+    $("impFile").value = "";
+  };
+  r.readAsText(f);
+});
+$("wipeBtn").addEventListener("click", function(){
+  if(!confirm("Стереть все задачи и архив на этом устройстве? Вернуть можно только из сохранённой копии.")) return;
+  S = fresh(); save(); show("vToday"); toast("Всё стёрто");
+});
+
+function toast(msg){
+  var el = $("toast"); el.textContent = msg; el.classList.add("on");
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ el.classList.remove("on"); }, 2400);
+}
+
+/* таймер обновляется раз в 20 секунд, и при возвращении в приложение */
+setInterval(function(){ if(view === "vToday" && S.day && S.day.runningSince) renderTimer(); }, 20000);
+document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") render(); });
+window.addEventListener("storage", function(e){ if(e.key === KEY){ load(); render(); } });
+
+load();
+if(navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(function(){}); }
+show("vToday");
+if(memOnly) toast("Браузер не даёт сохранять. Открой страницу не в режиме инкогнито.");
+})();
+</script>
+</body>
+</html>

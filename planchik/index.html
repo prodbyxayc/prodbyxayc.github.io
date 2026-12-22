@@ -12,9 +12,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Планчик">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" type="image/png" href="icon-192.png?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <style>
 :root{
   --bg:#F5F5F7; --surface:#FFFFFF; --ink:#1D1D1F; --muted:#86868B; --line:rgba(60,60,67,.14);
@@ -110,6 +110,20 @@ button.danger{color:var(--late);background:transparent}
 .stack>*+*{margin-top:10px}
 .muted{color:var(--muted)}
 textarea.out{width:100%;min-height:120px;font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:0;border-radius:14px;padding:10px;box-shadow:var(--shadow);margin-top:10px}
+.catline{display:flex;align-items:center;gap:12px;margin:10px 2px 0;color:var(--muted);font-size:14px}
+.shef{flex:none;width:40px;height:40px;display:block}
+.shef svg,.cat svg{width:100%;height:100%;display:block}
+.closed{margin-top:14px;display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;background:linear-gradient(135deg,rgba(207,202,192,.30),rgba(232,165,152,.18));box-shadow:var(--shadow),inset 0 0 0 .5px rgba(207,202,192,.6)}
+.closed b{display:block;font-size:18px;font-weight:600;letter-spacing:-.02em}
+.closed span.h{color:var(--muted);font-size:13.5px}
+.closed .cat{flex:none;width:52px;height:52px;display:block;animation:catbob 3s ease-in-out infinite}
+.closeday .closed{margin:0 0 12px;text-align:left}
+.door{margin-top:16px;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;border:1px dashed var(--line);color:var(--muted);font-size:14px}
+.shef-mini{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-weight:500}
+.shef-mini svg{width:16px;height:16px}
+.fab{display:grid;place-items:center}
+.fab svg{width:24px;height:24px}
+@keyframes catbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -125,7 +139,12 @@ textarea.out{width:100%;min-height:120px;font:inherit;font-size:13px;color:var(-
         <div class="bar"><i id="fill"></i></div>
       </div>
     </header>
+    <div class="catline" id="catline" hidden><span class="shef" id="catlineCat"></span><span id="catlineText"></span></div>
     <div class="note" id="lateNote" hidden></div>
+    <div class="closed" id="closedCard" hidden>
+      <span class="cat" id="closedCat"></span>
+      <div><b>День закрыт · Шэф доволен</b><span class="h" id="closedHint"></span></div>
+    </div>
 
     <div class="sec">Время <small id="minLabel"></small></div>
     <div class="card timer">
@@ -139,7 +158,10 @@ textarea.out{width:100%;min-height:120px;font:inherit;font-size:13px;color:var(-
 
     <div id="planBox"></div>
 
+    <div id="door" class="door" hidden><span class="shef" id="doorCat"></span><span>Завтра за дверью. Шэф откроет её, когда закроешь сегодня.</span></div>
+
     <div class="closeday" id="closeBox" hidden>
+      <div class="closed"><span class="cat" id="allCat"></span><div><b>Всё сделано · Шэф доволен</b><span class="h">Закрой день, и Шэф откроет дверь в завтра.</span></div></div>
       <button type="button" class="solid" id="closeBtn">Закрыть день</button>
       <p id="closeHint"></p>
     </div>
@@ -192,7 +214,7 @@ textarea.out{width:100%;min-height:120px;font:inherit;font-size:13px;color:var(-
   </section>
 </main>
 
-<button type="button" class="fab" id="fab" aria-label="Новая задача">+</button>
+<button type="button" class="fab" id="fab" aria-label="Новая задача"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>
 
 <nav class="tabs" aria-label="Разделы">
   <button type="button" data-v="vToday" aria-current="page">Сегодня</button>
@@ -240,6 +262,25 @@ textarea.out{width:100%;min-height:120px;font:inherit;font-size:13px;color:var(-
 var KEY = "planchik-v1";
 var MIN_TASKS = 5;
 var CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* Шэф: белый кот с галочками на ушах. Не грустит и не ругает, реагирует только на сделанное. */
+var CW = "#F7F5F0", CO = "#CFCAC0", CD = "#1F2430", CP = "#E8A598";
+function catInner(state){
+  var ears = ["M11 32 L13 10 L29 22 Z", "M53 32 L51 10 L35 22 Z"], s = "";
+  ears.forEach(function(e){ s += '<path d="' + e + '" fill="' + CO + '" stroke="' + CO + '" stroke-width="4.6" stroke-linejoin="round"/>'; });
+  s += '<ellipse cx="32" cy="38" rx="22.8" ry="17.8" fill="' + CO + '"/>';
+  ears.forEach(function(e){ s += '<path d="' + e + '" fill="' + CW + '" stroke="' + CW + '" stroke-width="3" stroke-linejoin="round"/>'; });
+  s += '<ellipse cx="32" cy="38" rx="22" ry="17" fill="' + CW + '"/>';
+  s += '<path d="M14.5 19 L17.5 22.5 L22 16 M42 19 L45 22.5 L49.5 16" stroke="' + CD + '" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+  if(state === "sleep") s += '<path d="M22 37 q3 2.5 6 0 M36 37 q3 2.5 6 0" stroke="' + CD + '" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  else if(state === "awake") s += '<circle cx="25" cy="36.5" r="2.5" fill="' + CD + '"/><circle cx="39" cy="36.5" r="2.5" fill="' + CD + '"/>';
+  else s += '<path d="M22 37 q3 -3 6 0 M36 37 q3 -3 6 0" stroke="' + CD + '" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+  s += '<path d="M30.5 42 h3 l-1.5 2 z" fill="' + CP + '" stroke="' + CP + '" stroke-width="1" stroke-linejoin="round"/>';
+  s += '<path d="M32 44 q-2 3 -4 1 M32 44 q2 3 4 1" stroke="' + CD + '" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+  s += '<path d="M9 41 h8 M10 45 l7 -1.5 M55 41 h-8 M54 45 l-7 -1.5" stroke="' + CD + '" stroke-width="1.1" stroke-linecap="round" opacity=".45"/>';
+  s += '<circle cx="22" cy="44" r="2.4" fill="' + CP + '" opacity=".6"/><circle cx="42" cy="44" r="2.4" fill="' + CP + '" opacity=".6"/>';
+  return s;
+}
+function catSVG(state){ return '<svg viewBox="7 7 50 50" aria-hidden="true">' + catInner(state) + '</svg>'; }
 var REP = { daily: "каждый день", weekdays: "по будням", weekly: "каждую неделю", monthly: "каждый месяц" };
 
 /* Тексты правил. Их можно переписать своим голосом, логика от них не зависит. */
@@ -391,6 +432,7 @@ function rowFor(t, opts){
   if(t.project){ var p = document.createElement("span"); p.className = "proj"; p.textContent = t.project; meta.appendChild(p); }
   var dl = deadlineText(t, opts.date || todayIso());
   var d = document.createElement("span"); d.textContent = dl.text; if(dl.late && !done) d.className = "late"; meta.appendChild(d);
+  if(dl.late && !done){ var sm = document.createElement("span"); sm.className = "shef-mini"; sm.innerHTML = catSVG("awake"); sm.appendChild(document.createTextNode("Шэф принёс")); meta.appendChild(sm); }
   if(t.repeat){ var r = document.createElement("span"); r.textContent = REP[t.repeat]; meta.appendChild(r); }
   if(t.post){ var po = document.createElement("span"); po.className = "pill"; po.textContent = done ? "в отложке = сделано" : "публикация"; meta.appendChild(po); }
   if(opts.tag){ var tg = document.createElement("span"); tg.className = "pill"; tg.textContent = opts.tag; meta.appendChild(tg); }
@@ -423,8 +465,8 @@ function renderToday(){
   $("date").textContent = longDate(day.date);
   var late = $("lateNote");
   if(day.date < today){ late.hidden = false; late.textContent = "Этот план с " + longDate(day.date) + ". Новый день откроется, когда закроешь этот."; }
-  else if(day.date > today){ late.hidden = false; late.textContent = "Сегодняшний день закрыт. Это план на " + longDate(day.date) + ", отмечать можно уже сейчас."; }
   else late.hidden = true;
+  var ahead = day.date > today;
 
   var list = planTasks();
   var n = list.filter(isDone).length;
@@ -447,6 +489,17 @@ function renderToday(){
 
   var all = list.length > 0 && n === list.length;
   $("closeBox").hidden = !all;
+  $("allCat").innerHTML = catSVG("happy");
+  /* закрытый день: сделанное уже в архиве, ниже план на следующий */
+  $("closedCard").hidden = !ahead || all;
+  $("closedCat").innerHTML = catSVG("happy");
+  $("closedHint").textContent = list.length ? "Ниже план на " + (day.date === addDays(today, 1) ? "завтра" : longDate(day.date)) + ". Отмечать можно уже сейчас. Сделанное лежит в «Архиве»." : "Сделанное лежит в «Архиве».";
+  var st = (!list.length || n === 0) ? "sleep" : "awake";
+  $("catline").hidden = all || ahead;
+  $("catlineCat").innerHTML = catSVG(st);
+  $("catlineText").textContent = !list.length ? "Задач нет. Шэф спит спокойно, и тебе можно." : (n === 0 ? "Шэф спит. Первая галочка его разбудит." : "Шэф проснулся и следит: " + n + " из " + list.length + ".");
+  $("door").hidden = all || ahead || !list.length;
+  $("doorCat").innerHTML = catSVG("awake");
   if(all){
     var m = minutesNow(), need = S.settings.minHours * 60;
     $("closeHint").textContent = m >= need || need === 0

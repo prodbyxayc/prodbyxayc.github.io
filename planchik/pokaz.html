@@ -22,7 +22,7 @@ button{font:inherit;padding:8px 12px}
 var q = new URLSearchParams(location.search), k = Math.min(3, Math.max(1, parseFloat(q.get("k")) || 1));
 var demo = (q.get("demo") || "pokaz").replace(/[^a-z0-9-]/gi, ""), f = document.getElementById("f"), b = document.getElementById("box");
 f.style.transform = "scale(" + k + ")"; b.style.width = 390 * k + "px"; b.style.height = 844 * k + "px";
-var p = new URLSearchParams(); p.set("demo", demo); if(q.get("now")) p.set("now", q.get("now"));
+var p = new URLSearchParams(); p.set("demo", demo); if(q.get("now")) p.set("now", q.get("now")); if(q.get("r")) p.set("r", q.get("r"));
 f.src = "index.html?" + p.toString() + (q.get("v") ? "#" + q.get("v").replace(/[^a-z]/g, "") : "");
 document.getElementById("up").onclick = function(){ scrollTo(0, 0); };
 document.getElementById("dn").onclick = function(){ scrollTo(0, 844 * k); };

@@ -153,7 +153,14 @@ details.card .in{padding:0 18px 16px}
 .sph button{flex:none;min-width:40px;height:40px;padding:0 10px}
 /* Знакомство */
 .ob h1{font-size:30px;margin:4px 0 10px}
-.ob .lead{color:var(--muted);margin:0 0 18px;font-size:15.5px}
+.ob .lead{color:var(--muted);margin:0 0 18px;font-size:15.5px;text-wrap:pretty}
+.hero .lead{text-wrap:balance}
+.ob textarea{resize:none;overflow:hidden}
+.ob .note{margin-top:12px}
+.obrow .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.obrow .lvn{flex:none;color:var(--muted);font-size:12.5px}
+html.demo{scrollbar-width:none}
+html.demo::-webkit-scrollbar{display:none}
 .obbar{height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin-bottom:22px}
 .obbar i{display:block;height:100%;background:var(--accent);transition:width .3s ease}
 .hero{text-align:center;padding-top:8vh;padding-top:8dvh}
@@ -177,7 +184,7 @@ details.card .in{padding:0 18px 16px}
 .obwhen{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .obwhen .datef{flex:1 1 130px;background:var(--bg);padding:9px 12px;font-size:15px;border-radius:12px}
 .obwhen select{flex:1 1 130px;background:var(--bg);font-size:16px;padding:8px 10px;border-radius:12px}
-.obnav{position:sticky;bottom:0;display:flex;gap:10px;margin:22px -16px 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,transparent,var(--bg) 22%);z-index:5}
+.obnav{position:sticky;bottom:0;display:flex;gap:10px;margin:22px -16px 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,transparent,var(--bg) 20%);z-index:5}
 .obnav button{padding:13px 18px;font-size:16px}
 .obnav .solid{flex:1}
 body.in-ob .wrap{padding-bottom:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
@@ -343,6 +350,7 @@ var KEY = "planchik-v2" + (DEMO ? "-demo-" + DEMO : "");
 var SHIFT = 0;
 if(DEMO && Q.get("now")){ var fake = new Date(Q.get("now")); if(!isNaN(fake)) SHIFT = fake.getTime() - Date.now(); }
 var MIN_TASKS = 5;
+if(DEMO) document.documentElement.classList.add("demo");
 
 /* ---------- слова, которые правятся без логики ---------- */
 var LAD = { 1: "Главное", 2: "Важное", 3: "Обычное", 4: "Подождёт", 0: "Без LVL" };
@@ -1059,7 +1067,7 @@ function renderOb(){
   }
 
   if(o.step === 2){
-    head("Зачем тебе Планчик?", "Выбери то, что узнаёшь. Отвечу на каждое.");
+    head("Зачем тебе Планчик?", "Выбери знакомое, можно несколько.");
     body.appendChild(chips(WHY, function(k){ return o.why.indexOf(k) !== -1; }, function(k){ o.lastWhy = flipIn(o.why, k) ? k : o.why[o.why.length - 1] || ""; }));
     var hit = WHY.filter(function(x){ return x[0] === o.lastWhy; })[0];
     if(hit) body.appendChild(say(hit[2]));
@@ -1076,13 +1084,13 @@ function renderOb(){
 
   if(o.step === 3){
     var hasBiz = o.who.indexOf("biz") !== -1;
-    head("Из чего состоит твоя жизнь?", "Это сферы, у каждой будет свой список дел. Первая важнее: её дела встанут выше, если в остальном всё поровну.");
+    head("Из чего состоит твоя жизнь?", "Это сферы, у каждой будет свой список дел. Ставь по важности: первая главнее.");
     var wrap = el("div", "chips"), names = o.spheres.map(function(s){ return s.name; });
     function flip(name, kind){ var i = names.indexOf(name); if(i === -1) o.spheres.push({ name: name, kind: kind }); else o.spheres.splice(i, 1); save(); renderOb(); }
     o.spheres.forEach(function(s, i){ var b = btn("chipb", "", function(){ flip(s.name); }); b.setAttribute("aria-pressed", "true"); b.appendChild(el("span", "n", i + 1)); b.appendChild(document.createTextNode(s.name)); wrap.appendChild(b); });
     Object.keys(SPH).forEach(function(n){ if(names.indexOf(n) === -1){ var b = btn("chipb", n, function(){ flip(n, n); }); b.setAttribute("aria-pressed", "false"); wrap.appendChild(b); } });
     body.appendChild(wrap);
-    body.appendChild(el("p", "note", "Чтобы поменять порядок, сними лишнее и нажми заново по важности."));
+    body.appendChild(el("p", "note", "Чтобы поменять порядок, сними лишнее и нажми заново."));
     body.appendChild(el("div", "oblab", hasBiz ? "Как называются твои бизнесы? Добавь каждый отдельно" : "Чего-то не хватает? Назови по-своему"));
     var row = el("div", "addrow"), own = el("input"); own.type = "text"; own.maxLength = 40; own.placeholder = hasBiz ? "Например, Кофейня" : "Например, Дача"; own.setAttribute("aria-label", "Своя сфера");
     var add = function(){
@@ -1104,7 +1112,7 @@ function renderOb(){
     var recount = function(){
       var n = obItems().length;
       cnt.textContent = !n ? "Хотя бы пять дел, и день соберётся." : n < MIN_TASKS ? "Уже " + n + ". Ещё " + (MIN_TASKS - n) + ", и хватит на полный день." : "Уже " + n + " " + plural(n, "дело", "дела", "дел") + ". Этого хватит, остальное можно дописать потом.";
-      if(nextB) nextB.textContent = n ? "Дальше" : "Пропустить, допишу потом";
+      if(nextB) nextB.textContent = n ? "Дальше" : "Допишу потом";
     };
     o.spheres.forEach(function(s){
       body.appendChild(el("div", "oblab", s.name));
@@ -1124,9 +1132,10 @@ function renderOb(){
     var items5 = obItems(), warn = el("div");
     var hint = function(){ var n = items5.filter(function(x){ return x.it.lvl === 1; }).length; warn.replaceChildren(say(n === 0 ? "Выбери хотя бы одно главное, с него начнётся день." : n <= 3 ? "Хорошо. " + (n === 1 ? "Одно главное" : "Главных " + n) + ", день будет понятный." : "Главных уже " + n + ". Оставь два или три, так легче начать.", n ? "happy" : "awake")); };
     eachSphere(items5, function(x, r){
+      var lvn = el("span", "lvn", LAD[x.it.lvl]), top = el("div", "top"); top.appendChild(r.firstChild); top.appendChild(lvn); r.appendChild(top);
       var seg = el("div", "seg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "LVL: " + x.it.title);
       [1, 2, 3, 4].forEach(function(n){
-        var b = btn("", String(n), function(){ x.it.lvl = n; save(); [].forEach.call(seg.children, function(k, i){ k.setAttribute("aria-pressed", i + 1 === n ? "true" : "false"); }); hint(); });
+        var b = btn("", String(n), function(){ x.it.lvl = n; save(); lvn.textContent = LAD[n]; [].forEach.call(seg.children, function(k, i){ k.setAttribute("aria-pressed", i + 1 === n ? "true" : "false"); }); hint(); });
         b.setAttribute("aria-pressed", x.it.lvl === n ? "true" : "false"); b.setAttribute("aria-label", n + ", " + LAD[n] + ": " + x.it.title); b.title = LAD[n]; seg.appendChild(b);
       });
       r.appendChild(seg);

@@ -1065,7 +1065,7 @@ function renderOb(){
   }
 
   if(o.step === 1){
-    head("Как тебя зовут и чем занимаешься?", "Можно выбрать несколько.");
+    head("Как тебя зовут и\u00a0чем занимаешься?", "Можно выбрать несколько.");
     var nm = el("input"); nm.type = "text"; nm.maxLength = 40; nm.placeholder = "Имя"; nm.value = o.name; nm.setAttribute("aria-label", "Имя"); nm.autocomplete = "off";
     nm.addEventListener("input", function(){ o.name = nm.value; save(); });
     nm.style.marginBottom = "16px"; body.appendChild(nm);

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Планчик: показ в размере телефона</title>
+<style>
+/* Служебная страница: открывает Планчик в окне 390×844, как на айфоне, в пробном режиме (?demo=имя&now=дата).
+   k увеличивает картинку для скриншотов, настоящие дела человека не трогает. */
+html,body{margin:0;background:#E9E9EC;font:14px system-ui,sans-serif}
+#box{position:relative}
+iframe{position:absolute;left:0;top:0;width:390px;height:844px;border:0;transform-origin:0 0;background:#F5F5F7}
+nav{position:fixed;right:10px;top:10px;display:grid;gap:8px}
+button{font:inherit;padding:8px 12px}
+</style>
+</head>
+<body>
+<div id="box"><iframe id="f" title="Планчик"></iframe></div>
+<nav><button type="button" id="up">верх</button><button type="button" id="dn">низ</button></nav>
+<script>
+var q = new URLSearchParams(location.search), k = Math.min(3, Math.max(1, parseFloat(q.get("k")) || 1));
+var demo = (q.get("demo") || "pokaz").replace(/[^a-z0-9-]/gi, ""), f = document.getElementById("f"), b = document.getElementById("box");
+f.style.transform = "scale(" + k + ")"; b.style.width = 390 * k + "px"; b.style.height = 844 * k + "px";
+var p = new URLSearchParams(); p.set("demo", demo); if(q.get("now")) p.set("now", q.get("now"));
+f.src = "index.html?" + p.toString() + (q.get("v") ? "#" + q.get("v").replace(/[^a-z]/g, "") : "");
+document.getElementById("up").onclick = function(){ scrollTo(0, 0); };
+document.getElementById("dn").onclick = function(){ scrollTo(0, 844 * k); };
+</script>
+</body>
+</html>

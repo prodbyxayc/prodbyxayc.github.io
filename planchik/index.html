@@ -118,7 +118,7 @@ button.remind{font-size:12px;padding:4px 11px;min-height:28px}
 .err:empty{display:none}
 input[type=text],textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:0;border-radius:14px;padding:12px 14px;box-shadow:inset 0 0 0 .5px var(--line);outline:none;width:100%;min-width:0}
 textarea{resize:vertical;line-height:1.4;display:block}
-select{padding:11px 10px;text-overflow:ellipsis}
+select{-webkit-appearance:none;appearance:none;padding:11px 30px 11px 12px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%238A8A8E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 input[type=text]:focus,textarea:focus,select:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
 ::placeholder{color:var(--muted);opacity:.75}
 /* Дата показана по-русски на любом устройстве, настоящее поле лежит сверху прозрачным. */
@@ -184,7 +184,7 @@ html.demo::-webkit-scrollbar{display:none}
 .obrow:last-child{border-bottom:0}
 .obwhen{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .obwhen .datef{flex:1 1 130px;background:var(--bg);padding:9px 12px;font-size:15px;border-radius:12px}
-.obwhen select{flex:1 1 130px;background:var(--bg);font-size:16px;padding:8px 10px;border-radius:12px}
+.obwhen select{flex:1 1 130px;background-color:var(--bg);font-size:16px;padding:8px 28px 8px 12px;border-radius:12px}
 .obnav{position:sticky;bottom:0;display:flex;gap:10px;margin:22px -16px 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,transparent,var(--bg) 20%);z-index:5}
 .obnav button{padding:13px 18px;font-size:16px}
 .obnav .solid{flex:1}
@@ -377,12 +377,13 @@ var SPH = {
   "Деньги":   { dirs: ["Счета", "Кредиты", "Накопления"], eg: "Платёж по кредиту каждый месяц\nПосчитать расходы" }
 };
 var BIZ = { dirs: ["Клиенты", "Деньги", "Команда", "Стратегия", "Текучка"], work: true, eg: "Созвон с партнёром завтра\nПроверить остатки в пятницу\nНайти управляющего" };
+var BIZ_EG = [BIZ.eg, "Позвонить поставщику сегодня\nОплатить аренду до 15 числа\nОбновить цены", "Отчёт каждый понедельник\nПодписать договор завтра\nНанять помощника"];
 var OWN = { dirs: [], eg: "Первое, что приходит в голову" };
 var WHO = [["job", "Работаю по найму"], ["biz", "Свой бизнес"], ["self", "Работаю на себя"], ["home", "Дом и семья"], ["study", "Учусь"], ["rest", "Сейчас отдыхаю"]];
 var WHO_SPH = { job: ["Работа"], biz: [], self: ["Проекты"], home: ["Дом", "Семья"], study: ["Учёба"], rest: ["Хобби"] };
 var WHY = [
   ["head", "Всё держу в голове", "Тогда так: всё, что вспомнилось, сразу записывай через плюс. В голове останется только сегодняшний день."],
-  ["grab", "Хватаюсь за всё сразу", "Тогда начинай сверху, с единицы. Остальное подождёт, я прослежу."],
+  ["grab", "Хватаюсь за всё сразу", "Тогда начинай с верхнего дела. Остальное подождёт, я прослежу."],
   ["dates", "Забываю про сроки", "Поставь делу день, и утром я сам положу его сверху."],
   ["quit", "Бросаю любые планеры", "Не заходить пару дней можно. Переписывать ничего не придётся: сегодняшнее и то, что осталось, будет ждать на месте."],
   ["endless", "День никак не кончается", "Здесь у дня есть конец. Отмечено всё, значит, закрыто, дальше только по желанию."],
@@ -950,6 +951,7 @@ var WD = "(воскресень|понедельник|вторник|сред|�
 function nextDow(n, sameOk){ var d = today; if(!sameOk) d = addDays(d, 1); while(dow(d) !== n) d = addDays(d, 1); return d; }
 function safeDate(y, m, d){ var x = new Date(y, m, d); return x.getMonth() === m && x.getDate() === d ? iso(x) : ""; }
 function soonest(m, d){ var y = fromIso(today).getFullYear(), v = safeDate(y, m, d); return v && v < today ? safeDate(y + 1, m, d) : v; }
+function nextMonthDay(n){ if(n < 1 || n > 31) return ""; var d = today; for(var i = 0; i < 62; i++, d = addDays(d, 1)) if(fromIso(d).getDate() === n) return d; return ""; }
 /* Понимает срок в конце строки: «завтра», «в пятницу», «до 15.01», «15 января», «каждый день», «по будням», «каждый вторник». */
 function parseWhen(line){
   var title = line.trim(), out = { title: title, due: "", repeat: "" };
@@ -972,6 +974,7 @@ function parseWhen(line){
   tail("(?:до |к |на )?сегодня", function(){ out.due = today; }) ||
   tail("(?:в |во |до |к |на )" + WD, function(m){ out.due = nextDow(idx(m[2]), false); }) ||
   tail("(?:до |к |на )?(\\d{1,2})[./](\\d{1,2})(?:[./]\\d{2,4})?", function(m){ var v = soonest(+m[3] - 1, +m[2]); if(!v) return false; out.due = v; }) ||
+  tail("(?:до |к |на )?(\\d{1,2})(?:-?го|-е)?\\s+числ[ауо]", function(m){ var v = nextMonthDay(+m[2]); if(!v) return false; out.due = v; }) ||
   tail("(?:до |к |на )?(\\d{1,2})\\s+(январ|феврал|март|апрел|ма|июн|июл|август|сентябр|октябр|ноябр|декабр)[а-яё]+", function(m){ var v = soonest(MONTHS.indexOf(m[3].toLowerCase()), +m[2]); if(!v) return false; out.due = v; });
   return out;
 }
@@ -1118,9 +1121,10 @@ function renderOb(){
       cnt.textContent = !n ? "Хотя бы пять дел, и день соберётся." : n < MIN_TASKS ? "Уже " + n + ". Ещё " + (MIN_TASKS - n) + ", и хватит на полный день." : "Уже " + n + " " + plural(n, "дело", "дела", "дел") + ". Этого хватит, остальное можно дописать потом.";
       if(nextB) nextB.textContent = n ? "Дальше" : "Допишу потом";
     };
+    var bizN = 0;
     o.spheres.forEach(function(s){
       body.appendChild(el("div", "oblab", s.name));
-      var ta = el("textarea"); ta.rows = 3; ta.maxLength = 4000; ta.placeholder = sphereDef(s).eg; ta.value = o.dump[s.name] || ""; ta.setAttribute("aria-label", "Дела: " + s.name);
+      var ta = el("textarea"); ta.rows = 3; ta.maxLength = 4000; ta.placeholder = s.kind === "biz" ? BIZ_EG[bizN++ % BIZ_EG.length] : sphereDef(s).eg; ta.value = o.dump[s.name] || ""; ta.setAttribute("aria-label", "Дела: " + s.name);
       var fit = function(){ ta.style.height = "auto"; ta.style.height = Math.max(ta.scrollHeight, 84) + "px"; };
       ta.addEventListener("input", function(){ o.dump[s.name] = ta.value; fit(); recount(); save(); });
       body.appendChild(ta); setTimeout(fit, 0);

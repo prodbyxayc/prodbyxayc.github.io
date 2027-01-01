@@ -96,6 +96,9 @@ button.solid{background:var(--accent);color:var(--on-accent);font-weight:600}
 button.ghost{background:var(--surface);color:var(--ink)}
 button.danger{background:transparent;color:var(--late)}
 button.link{background:transparent;padding:8px 6px}
+.made{margin:14px 0 0;text-align:center;font-size:14px}
+.made a{display:inline-block;padding:10px 12px;color:var(--muted);text-decoration:none}
+.made b{font-weight:600;color:var(--accent)}
 button.remind{font-size:12px;padding:4px 11px;min-height:28px}
 #reportBox{width:100%;margin-top:12px;min-height:110px;font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:0;border-radius:14px;box-shadow:var(--shadow);padding:10px;resize:vertical}
 .fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;padding:0;display:grid;place-items:center;color:var(--ink);background:var(--glass);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--shadow),0 0 0 .5px var(--line);transition:transform .15s;z-index:18}
@@ -435,6 +438,8 @@ function catSVG(state){ return '<svg viewBox="7 7 50 50" aria-hidden="true">' + 
 var $ = function(id){ return document.getElementById(id); };
 var pad = function(n){ return String(n).padStart(2, "0"); };
 function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text !== undefined) e.textContent = text; return e; }
+var AUTHOR = "Саша Хаус", AUTHOR_URL = "https://t.me/+QTrbSTXnV800NjM6";
+function madeBy(){ var p = el("p", "made"), l = el("a"); l.href = AUTHOR_URL; l.target = "_blank"; l.rel = "noopener noreferrer"; l.appendChild(document.createTextNode("Сделал ")); l.appendChild(el("b", "", AUTHOR)); p.appendChild(l); return p; }
 function btn(cls, text, fn){ var b = el("button", cls, text); b.type = "button"; if(fn) b.addEventListener("click", fn); return b; }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function cap(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
@@ -932,6 +937,7 @@ function renderHelp(){
     });
     d.appendChild(inn); box.appendChild(d);
   });
+  $("vHelp").appendChild(madeBy());
 }
 
 /* ---------- знакомство ----------
@@ -1182,6 +1188,7 @@ function renderOb(){
     ["Утром ждут дела на сегодня и те, что остались. Если их меньше пяти, добавлю ближайшие.", "Нажми на дело, когда оно сделано. Подержи подольше, и откроется карточка: день, LVL, подробности.", "Плюс внизу записывает новое дело. Галочка рядом записывает то, что уже сделано.", "Отметишь всё, и день закрыт. Сразу увидишь, что на завтра."].forEach(function(x){ ul.appendChild(el("li", "", x)); });
     hc.appendChild(ul); body.appendChild(hc);
     body.appendChild(say("Забудешь, что к чему, загляни в «Справку» под планом. Там всё это написано.", "happy"));
+    body.appendChild(madeBy());
     nav.appendChild(btn("ghost", "Назад", function(){ step(n ? 6 : 4); }));
     nav.appendChild(btn("solid", "Открыть мой день", finishOb));
   }

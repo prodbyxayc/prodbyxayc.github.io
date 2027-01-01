@@ -240,8 +240,8 @@ body.in-ob .obbody{padding-bottom:22px}
       <span class="grow" id="stamp"></span>
       <button id="goAll" type="button">Все задачи</button>
       <button id="goArch" type="button">Архив</button>
-      <button id="report" type="button">Скопировать отчёт</button>
       <button id="goHelp" type="button">Справка</button>
+      <button id="report" type="button">Скопировать отчёт</button>
       <button id="install" type="button" hidden>Установить как приложение</button>
     </div>
     <textarea id="reportBox" readonly aria-label="Текст отчёта" hidden></textarea>
@@ -624,7 +624,10 @@ function buildRow(t){
   return li;
 }
 function toggle(t, want){
+  var was = !$("closed").hidden;
   t.doneOn = want ? today : ""; pin(t); save(); render();
+  /* последняя галочка ставится внизу списка, а «День закрыт» стоит сверху: подводим к нему */
+  if(view === "" && !was && !$("closed").hidden) window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function banner(){
   $("banner").hidden = !memOnly;

@@ -772,7 +772,7 @@ function openIdea(arch){
   $("ideaBtn").textContent = arch ? "В архив" : "Добавить";
   $("ideaText").placeholder = arch ? "Что сделано" : "Что нужно сделать";
   $("ideaText").value = ""; $("ideaErr").textContent = "";
-  setOptions($("ideaSphere"), sphereOptions(arch ? "Без сферы" : "Без сферы (в Идеи)"), "");
+  setOptions($("ideaSphere"), sphereOptions("Без сферы"), "");
   setOptions($("ideaLvl"), lvlOptions(), ""); setOptions($("ideaRep"), REP_OPTS, ""); $("ideaRep").hidden = !!arch;
   fillDirs("idea", "", "");
   setDate($("ideaDate"), arch ? today : addDays(today, 1));
@@ -805,7 +805,7 @@ function openEdit(t){
   var s = sphereOf(t.sphere);
   $("edSheet").textContent = (s ? s.name : "Идеи") + (t.repeat ? " · " + REP[t.repeat] : "");
   $("edTitle").value = t.title; $("edStep").value = t.step; $("edErr").textContent = "";
-  setOptions($("edSphere"), sphereOptions("Без сферы (в Идеи)"), t.sphere);
+  setOptions($("edSphere"), sphereOptions("Без сферы"), t.sphere);
   fillDirs("ed", t.sphere, t.dir);
   setOptions($("edLvl"), lvlOptions(), t.lvl ? String(t.lvl) : ""); setOptions($("edRep"), REP_OPTS, t.repeat);
   setDate($("edDate"), t.due); armed($("edDel"), false);

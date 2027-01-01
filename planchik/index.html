@@ -191,7 +191,7 @@ body.in-ob .wrap{padding-bottom:0;min-height:100vh;min-height:100dvh;display:fle
 body.in-ob #vOb{flex:1;display:flex;flex-direction:column}
 body.in-ob .obnav{margin-top:auto}
 body.in-ob .obbody{padding-bottom:22px}
-.sum{display:flex;gap:10px;margin:0 0 14px}
+.sum{display:flex;gap:10px;margin:18px 0 14px}
 .sum div{flex:1;background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:12px 8px;text-align:center;font-size:12.5px;color:var(--muted)}
 .sum b{display:block;font-family:var(--font-head);font-size:24px;font-weight:600;color:var(--ink);letter-spacing:-.02em}
 .how{margin:0;padding:0;list-style:none}
@@ -360,8 +360,8 @@ var LAD_WHY = {
   3: "Нужно, чтобы жизнь шла своим ходом.",
   4: "Приятно сделать, но мир без него не рухнет."
 };
-var REP = { daily: "каждый день", weekdays: "по будням", weekly: "каждую неделю", monthly: "каждый месяц" };
-var REP_OPTS = [["", "Один раз"], ["daily", "Каждый день"], ["weekdays", "По будням"], ["weekly", "Каждую неделю"], ["monthly", "Каждый месяц"]];
+var REP = { daily: "каждый день", weekdays: "по будням", weekly: "раз в неделю", monthly: "раз в месяц" };
+var REP_OPTS = [["", "Один раз"], ["daily", "Каждый день"], ["weekdays", "По будням"], ["weekly", "Раз в неделю"], ["monthly", "Раз в месяц"]];
 /* Сферы, которые предлагает знакомство: название, направления внутри, пример дел. work: новые дела на выходные не ставятся. */
 var SPH = {
   "Работа":   { dirs: ["Проекты", "Встречи", "Текучка"], work: true, eg: "Сдать отчёт в пятницу\nОтветить на письма завтра\nПланёрка каждый понедельник" },
@@ -1130,7 +1130,7 @@ function renderOb(){
     head("Что из этого важнее?", "За важность отвечает LVL, от 1 до 4. В плане единицы всегда стоят сверху.");
     var lc = el("div", "card"); lc.appendChild(legend()); body.appendChild(lc);
     var items5 = obItems(), warn = el("div");
-    var hint = function(){ var n = items5.filter(function(x){ return x.it.lvl === 1; }).length; warn.replaceChildren(say(n === 0 ? "Выбери хотя бы одно главное, с него начнётся день." : n <= 3 ? "Хорошо. " + (n === 1 ? "Одно главное" : "Главных " + n) + ", день будет понятный." : "Главных уже " + n + ". Оставь два или три, так легче начать.", n ? "happy" : "awake")); };
+    var hint = function(){ var n = items5.filter(function(x){ return x.it.lvl === 1; }).length; warn.replaceChildren(say(n === 0 ? "Выбери хотя бы одно главное, с него начнётся день." : n <= 3 ? "Хорошо. " + ["", "Одно главное", "Два главных", "Три главных"][n] + ", день будет понятный." : "Главных уже " + n + ". Оставь два или три, и начать будет легче.", n ? "happy" : "awake")); };
     eachSphere(items5, function(x, r){
       var lvn = el("span", "lvn", LAD[x.it.lvl]), top = el("div", "top"); top.appendChild(r.firstChild); top.appendChild(lvn); r.appendChild(top);
       var seg = el("div", "seg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "LVL: " + x.it.title);

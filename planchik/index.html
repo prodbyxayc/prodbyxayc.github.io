@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Планчик</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Планчик — план дня без насилия.">
+<meta name="description" content="Планчик: план дня без насилия.">
 <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,255 +14,394 @@
 <meta name="apple-mobile-web-app-title" content="Планчик">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
-<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=3">
 <style>
+/* Внешность один в один с «Планом дня»: те же цвета, строки, листы и кнопки. */
 :root{
   --bg:#F5F5F7; --surface:#FFFFFF; --ink:#1D1D1F; --muted:#86868B; --line:rgba(60,60,67,.14);
-  --accent:#2E7D4F; --on-accent:#FFFFFF; --accent-soft:rgba(46,125,79,.11);
-  --warn-bg:rgba(255,159,10,.16); --warn-fg:#9A5B00; --late:#D70015;
-  --glass:rgba(255,255,255,.78); --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);
-  --font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,'Segoe UI',Roboto,sans-serif;
+  --accent:#0071E3; --on-accent:#FFFFFF; --accent-soft:rgba(0,113,227,.10);
+  --new-bg:rgba(255,59,48,.10); --new-fg:#C4281C; --late:#D70015; --ok:#248A3D;
+  --font-body:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,'Segoe UI',Roboto,sans-serif;
+  --font-head:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,'Segoe UI',Roboto,sans-serif;
+  --glass:rgba(255,255,255,.72); --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --bg:#000; --surface:#1C1C1E; --ink:#F5F5F7; --muted:#8E8E93; --line:rgba(235,235,245,.14);
-    --accent:#4CC47C; --on-accent:#00170A; --accent-soft:rgba(76,196,124,.16);
-    --warn-bg:rgba(255,159,10,.20); --warn-fg:#FFC15A; --late:#FF6961;
-    --glass:rgba(28,28,30,.82); --shadow:0 8px 24px rgba(0,0,0,.5); color-scheme:dark;
+    --bg:#000000; --surface:#1C1C1E; --ink:#F5F5F7; --muted:#8E8E93; --line:rgba(235,235,245,.14);
+    --accent:#0A84FF; --on-accent:#FFFFFF; --accent-soft:rgba(10,132,255,.18);
+    --new-bg:rgba(255,69,58,.18); --new-fg:#FF8A80; --late:#FF6961; --ok:#30D158;
+    --glass:rgba(44,44,46,.72); --shadow:0 8px 24px rgba(0,0,0,.5); color-scheme:dark;
   }
 }
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
-body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--font);letter-spacing:-.011em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-.wrap{max-width:560px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(120px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:6px}
+html,body{margin:0;min-height:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.45;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(110px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px}
 .kicker{font-size:13px;font-weight:500;color:var(--muted)}
-h1{font-size:34px;font-weight:700;letter-spacing:-.035em;line-height:1.1;margin:2px 0 0}
-h2{font-size:28px;font-weight:700;letter-spacing:-.03em;margin:4px 0 14px}
-.count{min-width:92px;text-align:right}
-.count-num{font-size:26px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+h1{font-family:var(--font-head);font-weight:700;font-size:36px;letter-spacing:-.035em;line-height:1.1;margin:2px 0 0;text-wrap:balance}
+.count{min-width:96px;text-align:right}
+.count-num{font-family:var(--font-head);font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
 .count-num .of{color:var(--muted);font-weight:500}
 .bar{height:3px;border-radius:2px;background:var(--line);margin-top:10px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
-.note{background:var(--warn-bg);color:var(--warn-fg);border-radius:14px;padding:10px 14px;margin:14px 0 0;font-size:14px}
-.sec{font-size:13px;font-weight:600;color:var(--muted);margin:26px 4px 8px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.sec small{font-weight:400}
-.card{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s ease}
+.banner{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--new-bg);color:var(--new-fg);border-radius:14px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+.sec-label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;font-weight:600;color:var(--muted);margin:28px 4px 8px}
+.sec-label small{font-weight:400;font-size:12px}
+#groups .sec-label:first-child{margin-top:8px}
 .list{list-style:none;margin:0;padding:0;background:var(--surface);border-radius:18px;box-shadow:var(--shadow)}
-.row{border-bottom:.5px solid var(--line);display:flex;align-items:flex-start;gap:12px;padding:14px 12px 14px 16px}
+.row{border-bottom:.5px solid var(--line)}
 .row:last-child{border-bottom:0}
-.tick{flex:none;width:28px;height:28px;margin-top:-1px;border-radius:50%;border:1.5px solid var(--muted);background:transparent;display:grid;place-items:center;color:transparent;padding:0;cursor:pointer}
-.tick svg{width:14px;height:14px}
-.row.done .tick{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.body{flex:1;min-width:0;cursor:pointer}
-.title{font-weight:500;font-size:16px;letter-spacing:-.014em;overflow-wrap:anywhere}
+.row label,.row .line{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;cursor:pointer}
+.row label{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .2s ease,background-color .2s ease;border-radius:14px}
+.row label.holding{transform:scale(.975);background-color:var(--accent-soft);transition:transform .35s ease .1s,background-color .35s ease .1s}
+.chk{position:absolute;opacity:0;width:1px;height:1px}
+.box{flex:none;width:26px;height:26px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;color:transparent;background:transparent;padding:0;transition:background .2s,border-color .2s,transform .2s}
+.row:not(.done) .box{border-color:var(--muted);opacity:.9}
+.box svg{width:14px;height:14px}
+.chk:checked + .box,.row.done button.box{background:var(--accent);border-color:var(--accent);color:var(--on-accent);transform:scale(1.02)}
+.chk:focus-visible + .box{outline:2px solid var(--accent);outline-offset:2px}
+.body{min-width:0;flex:1}
+.title{font-weight:500;letter-spacing:-.014em;font-size:16px;overflow-wrap:anywhere}
 .row.done .title{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
-.sub{color:var(--muted);font-size:13.5px;margin-top:2px;overflow-wrap:anywhere}
-.meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:12px;color:var(--muted)}
-.meta .proj{color:var(--accent);font-weight:500}
-.meta .late{color:var(--late);font-weight:500}
-.meta .pill{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:0 8px;font-weight:500}
-.ahead{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--muted)}
-.ahead button{padding:2px 10px;min-width:30px}
-button{font:inherit;font-size:14px;font-weight:500;color:var(--accent);background:var(--accent-soft);border:0;border-radius:999px;padding:9px 16px;cursor:pointer;transition:transform .1s}
+.step{color:var(--muted);font-size:13.5px;margin-top:3px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:pre-line}
+.meta{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:9px;font-size:12px;color:var(--muted)}
+.tag{font-size:12px;font-weight:500;color:var(--accent)}
+.lad{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:600}
+.late{color:var(--late);font-weight:500}
+.shef-mini{display:inline-flex;align-items:center;gap:4px;color:var(--late);font-weight:500}
+.shef-mini svg{width:16px;height:16px}
+.tip{color:var(--muted);font-size:13px;margin:10px 4px 0}
+.closed{margin-top:16px;background:linear-gradient(135deg,rgba(207,202,192,.28),rgba(232,165,152,.16));border-radius:18px;padding:16px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;box-shadow:var(--shadow),inset 0 0 0 .5px rgba(207,202,192,.6)}
+.closed b{font-family:var(--font-head);font-weight:600;font-size:18px;letter-spacing:-.02em;display:block}
+.closed .txt{flex:1;min-width:160px}
+.closed .txt span{color:var(--muted);font-size:13px}
+.closed .cat{flex:none;width:52px;height:52px;display:block;animation:catbob 3s ease-in-out infinite}
+.closed .acts{display:flex;gap:8px;flex-wrap:wrap}
+.cat svg,.shef svg{width:100%;height:100%;display:block}
+.catline{display:flex;align-items:center;gap:12px;margin:-4px 2px 6px;color:var(--muted);font-size:14px}
+.shef{flex:none;width:40px;height:40px;display:block}
+.door{margin-top:16px;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;border:1px dashed var(--line);color:var(--muted);font-size:14px}
+.empty{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:28px 16px;text-align:center;color:var(--muted)}
+.foot{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:28px;font-size:13px;color:var(--muted)}
+.foot .grow{flex:1 1 100%}
+button{font:inherit;font-weight:500;font-size:13.5px;letter-spacing:inherit;color:var(--accent);background:var(--accent-soft);border:0;border-radius:999px;padding:8px 15px;cursor:pointer;transition:background .15s,transform .1s}
 button:active{transform:scale(.97)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 button.solid{background:var(--accent);color:var(--on-accent);font-weight:600}
-button.plain{background:transparent;padding:6px 8px}
-button.danger{color:var(--late);background:transparent}
-.timer{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
-.timer .t{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.timer .h{font-size:13px;color:var(--muted)}
-.timer .btns{display:flex;gap:6px}
-.closeday{margin-top:16px;text-align:center}
-.closeday p{color:var(--muted);font-size:13.5px;margin:8px 0 0}
-.empty{text-align:center;color:var(--muted);padding:26px 16px}
-#emptyPlan{margin-top:16px}
-.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--glass);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border-top:.5px solid var(--line);z-index:10}
-.tabs button{flex:1;max-width:120px;background:transparent;color:var(--muted);border-radius:12px;padding:8px 4px;font-size:12.5px}
-.tabs button[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
-.fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;padding:0;font-size:28px;line-height:56px;font-weight:400;background:var(--accent);color:var(--on-accent);box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:11}
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:20}
-.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom,0px));z-index:21;box-shadow:0 -10px 40px rgba(0,0,0,.2);animation:up .25s cubic-bezier(.2,.8,.2,1)}
-@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
-.sheet h3{margin:0 0 4px;font-size:18px;letter-spacing:-.02em}
-.sheet .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
-.field{display:block;margin-bottom:12px}
-.field span{display:block;font-size:12.5px;color:var(--muted);margin:0 4px 4px}
-.field input,.field select,.field textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:0;border-radius:12px;padding:12px;box-shadow:inset 0 0 0 .5px var(--line);outline:none}
-.field input:focus,.field select:focus,.field textarea:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
-.field textarea{min-height:70px;resize:vertical}
-.two{display:flex;gap:10px}.two .field{flex:1;min-width:0}
-.check{display:flex;gap:10px;align-items:flex-start;margin:4px 4px 14px;font-size:14px}
-.check input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--accent)}
-.check small{display:block;color:var(--muted);font-size:12.5px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.actions .grow{flex:1}
-.rules{margin:0;padding:0;list-style:none}
-.rules li{padding:12px 0;border-bottom:.5px solid var(--line)}
-.rules li:last-child{border-bottom:0}
-.rules b{display:block;font-weight:600;margin-bottom:2px}
-.rules span{color:var(--muted);font-size:14px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);font-size:13.5px;font-weight:500;padding:9px 16px;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;text-align:center}
+button.ghost{background:var(--surface);color:var(--ink)}
+button.danger{background:transparent;color:var(--late)}
+button.link{background:transparent;padding:8px 6px}
+button.remind{font-size:12px;padding:4px 11px;min-height:28px}
+#reportBox{width:100%;margin-top:12px;min-height:110px;font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:0;border-radius:14px;box-shadow:var(--shadow);padding:10px;resize:vertical}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;padding:0;display:grid;place-items:center;color:var(--ink);background:var(--glass);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--shadow),0 0 0 .5px var(--line);transition:transform .15s;z-index:18}
+.fab:hover{transform:scale(1.05)}
+.fab svg{width:24px;height:24px;display:block}
+.fab2{right:calc(max(18px,env(safe-area-inset-right,0px)) + 68px)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:19;animation:fade .3s ease both}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:100%;max-width:560px;max-height:88vh;max-height:88dvh;overflow-y:auto;border-radius:26px 26px 0 0;padding:20px 20px calc(22px + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 -10px 40px rgba(0,0,0,.18);z-index:20;animation:sheetin .42s cubic-bezier(.32,.72,0,1) both;will-change:transform}
+.sheet.closing{animation:sheetout .26s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+.scrim.closing{animation:fadeout .26s ease both;pointer-events:none}
+.sheet-title{margin:0 2px 12px;font-size:15px;font-weight:600}
+.sheet-title small{display:block;margin-top:2px;color:var(--muted);font-size:12.5px;font-weight:400}
+.form{display:flex;flex-wrap:wrap;gap:10px}
+.form>*{flex:1 1 calc(50% - 5px);min-width:0}
+.form .full{flex:1 1 100%}
+.form .lab{flex:1 1 100%;font-size:12.5px;color:var(--muted);margin:6px 2px -4px}
+.form button{padding:11px 16px;font-weight:600}
+.form button.quick{flex:1 1 0;padding:8px 4px;font-weight:500}
+.err{flex:1 1 100%;color:var(--late);font-size:13px}
+.err:empty{display:none}
+input[type=text],textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:0;border-radius:14px;padding:12px 14px;box-shadow:inset 0 0 0 .5px var(--line);outline:none;width:100%;min-width:0}
+textarea{resize:vertical;line-height:1.4;display:block}
+select{padding:11px 10px;text-overflow:ellipsis}
+input[type=text]:focus,textarea:focus,select:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
+::placeholder{color:var(--muted);opacity:.75}
+/* Дата показана по-русски на любом устройстве, настоящее поле лежит сверху прозрачным. */
+.datef{position:relative;display:flex;align-items:center;background:var(--surface);border-radius:14px;box-shadow:inset 0 0 0 .5px var(--line);padding:12px 14px;font-size:16px;cursor:pointer;min-width:0;white-space:nowrap;overflow:hidden}
+.datef:focus-within{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.datef input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer;font-size:16px;-webkit-appearance:none;appearance:none}
+.datef input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 32px);background:var(--glass);color:var(--ink);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--shadow);font-size:13px;font-weight:500;padding:8px 14px;border-radius:18px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;text-align:center}
 .toast.on{opacity:1}
-.stack>*+*{margin-top:10px}
-.muted{color:var(--muted)}
-textarea.out{width:100%;min-height:120px;font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:0;border-radius:14px;padding:10px;box-shadow:var(--shadow);margin-top:10px}
-.catline{display:flex;align-items:center;gap:12px;margin:10px 2px 0;color:var(--muted);font-size:14px}
-.shef{flex:none;width:40px;height:40px;display:block}
-.shef svg,.cat svg{width:100%;height:100%;display:block}
-.closed{margin-top:14px;display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;background:linear-gradient(135deg,rgba(207,202,192,.30),rgba(232,165,152,.18));box-shadow:var(--shadow),inset 0 0 0 .5px rgba(207,202,192,.6)}
-.closed b{display:block;font-size:18px;font-weight:600;letter-spacing:-.02em}
-.closed span.h{color:var(--muted);font-size:13.5px}
-.closed .cat{flex:none;width:52px;height:52px;display:block;animation:catbob 3s ease-in-out infinite}
-.closeday .closed{margin:0 0 12px;text-align:left}
-.door{margin-top:16px;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;border:1px dashed var(--line);color:var(--muted);font-size:14px}
-.shef-mini{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-weight:500}
-.shef-mini svg{width:16px;height:16px}
-.fab{display:grid;place-items:center}
-.fab svg{width:24px;height:24px}
+/* Экраны вместо таблицы: все задачи, архив, справка */
+.vhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px}
+.back{padding:8px 14px 8px 10px}
+.note{color:var(--muted);font-size:13px;margin:6px 4px 0}
+.card{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:16px 18px}
+.card+.card{margin-top:12px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+details.card{padding:0}
+details.card summary{list-style:none;cursor:pointer;padding:15px 18px;font-weight:600;font-size:16px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+details.card[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+details.card .in{padding:0 18px 16px}
+.in p,.card>p{margin:0 0 10px}
+.in p:last-child,.card>p:last-child{margin-bottom:0}
+.legend{list-style:none;margin:0;padding:0}
+.legend li{display:flex;gap:12px;align-items:flex-start;padding:8px 0}
+.legend .lad{width:24px;height:24px;font-size:13px;margin-top:1px}
+.legend b{display:block;font-weight:600}
+.legend span.d{color:var(--muted);font-size:13.5px;line-height:1.4;display:block}
+.sph{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.sph input{flex:1}
+.sph button{flex:none;min-width:40px;height:40px;padding:0 10px}
+/* Знакомство */
+.ob h1{font-size:30px;margin:4px 0 10px}
+.ob .lead{color:var(--muted);margin:0 0 18px;font-size:15.5px}
+.obbar{height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin-bottom:22px}
+.obbar i{display:block;height:100%;background:var(--accent);transition:width .3s ease}
+.hero{text-align:center;padding-top:8vh;padding-top:8dvh}
+.hero .cat{display:block;width:148px;height:148px;margin:0 auto 18px;animation:catbob 3s ease-in-out infinite}
+.hero .lead{max-width:360px;margin-left:auto;margin-right:auto}
+.hero .acts{justify-content:center;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chipb{background:var(--surface);color:var(--ink);font-size:15px;padding:11px 16px;box-shadow:inset 0 0 0 .5px var(--line);display:inline-flex;align-items:center;gap:8px}
+.chipb[aria-pressed=true]{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.chipb .n{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.25);font-size:12px;font-weight:600}
+.say{display:flex;gap:12px;align-items:center;margin-top:18px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,rgba(207,202,192,.28),rgba(232,165,152,.16));font-size:14.5px;line-height:1.4}
+.addrow{display:flex;gap:8px;margin-top:8px}
+.addrow input{flex:1}
+.addrow button{flex:none}
+.oblab{font-size:13px;font-weight:600;color:var(--muted);margin:22px 4px 8px}
+.seg{display:flex;gap:6px;margin-top:10px}
+.seg button{flex:1;padding:8px 0;background:var(--accent-soft);color:var(--accent);font-weight:600;border-radius:12px}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.obrow{padding:14px 16px;border-bottom:.5px solid var(--line)}
+.obrow:last-child{border-bottom:0}
+.obwhen{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.obwhen .datef{flex:1 1 130px;background:var(--bg);padding:9px 12px;font-size:15px;border-radius:12px}
+.obwhen select{flex:1 1 130px;background:var(--bg);font-size:16px;padding:8px 10px;border-radius:12px}
+.obnav{position:sticky;bottom:0;display:flex;gap:10px;margin:22px -16px 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,transparent,var(--bg) 22%);z-index:5}
+.obnav button{padding:13px 18px;font-size:16px}
+.obnav .solid{flex:1}
+body.in-ob .wrap{padding-bottom:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+body.in-ob #vOb{flex:1;display:flex;flex-direction:column}
+body.in-ob .obnav{margin-top:auto}
+body.in-ob .obbody{padding-bottom:22px}
+.sum{display:flex;gap:10px;margin:0 0 14px}
+.sum div{flex:1;background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:12px 8px;text-align:center;font-size:12.5px;color:var(--muted)}
+.sum b{display:block;font-family:var(--font-head);font-size:24px;font-weight:600;color:var(--ink);letter-spacing:-.02em}
+.how{margin:0;padding:0;list-style:none}
+.how li{padding:9px 0;border-bottom:.5px solid var(--line)}
+.how li:last-child{border-bottom:0}
+@keyframes sheetin{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes sheetout{from{transform:translateY(0)}to{transform:translateY(100%)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes fadeout{from{opacity:1}to{opacity:0}}
 @keyframes catbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:400px){h1{font-size:30px}.ob h1{font-size:27px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.row label.holding{transform:none}}
 </style>
 </head>
 <body>
 <main class="wrap">
 
-  <!-- СЕГОДНЯ -->
-  <section id="vToday">
+  <!-- ЗНАКОМСТВО -->
+  <section id="vOb" class="ob" hidden></section>
+
+  <!-- СЕГОДНЯ: как в «Плане дня» -->
+  <section id="vToday" hidden>
     <header class="head">
       <div><div class="kicker" id="kicker"></div><h1 id="date"></h1></div>
       <div class="count" aria-live="polite">
-        <div class="count-num"><span id="nDone">0</span><span class="of"> / <span id="nAll">0</span></span></div>
+        <div class="count-num"><span id="done">0</span><span class="of"> / <span id="total">0</span></span></div>
         <div class="bar"><i id="fill"></i></div>
       </div>
     </header>
     <div class="catline" id="catline" hidden><span class="shef" id="catlineCat"></span><span id="catlineText"></span></div>
-    <div class="note" id="lateNote" hidden></div>
-    <div class="closed" id="closedCard" hidden>
+    <div class="banner" id="banner" role="alert" hidden><span id="bannerText"></span></div>
+    <div id="groups"></div>
+    <div class="tip" id="tip" hidden>Нажми на дело, когда оно сделано. Подержи подольше, и откроется карточка.</div>
+    <div id="empty" class="empty" hidden></div>
+    <div id="closed" class="closed" hidden>
       <span class="cat" id="closedCat"></span>
-      <div><b>День закрыт · Шэф доволен</b><span class="h" id="closedHint"></span></div>
+      <div class="txt"><b>День закрыт · Шэф доволен</b><span id="closedHint"></span></div>
+      <div class="acts"><button id="toggleToday" type="button"></button><button id="more" type="button" hidden>Взять ещё</button></div>
     </div>
-
-    <div class="sec">Время <small id="minLabel"></small></div>
-    <div class="card timer">
-      <div><div class="t" id="tVal">0 ч 00 мин</div><div class="h" id="tHint"></div></div>
-      <div class="btns">
-        <button type="button" id="tMinus" aria-label="Минус 15 минут">−15</button>
-        <button type="button" id="tPlus" aria-label="Плюс 15 минут">+15</button>
-        <button type="button" class="solid" id="tRun">Старт</button>
-      </div>
-    </div>
-
-    <div id="planBox"></div>
-
     <div id="door" class="door" hidden><span class="shef" id="doorCat"></span><span>Завтра за дверью. Шэф откроет её, когда закроешь сегодня.</span></div>
-
-    <div class="closeday" id="closeBox" hidden>
-      <div class="closed"><span class="cat" id="allCat"></span><div><b>Всё сделано · Шэф доволен</b><span class="h">Закрой день, и Шэф откроет дверь в завтра.</span></div></div>
-      <button type="button" class="solid" id="closeBtn">Закрыть день</button>
-      <p id="closeHint"></p>
+    <section id="tomorrowSec" hidden>
+      <div class="sec-label" id="tomorrowLabel"></div>
+      <ul class="list" id="tomorrowList"></ul>
+    </section>
+    <div class="foot">
+      <span class="grow" id="stamp"></span>
+      <button id="goAll" type="button">Все задачи</button>
+      <button id="goArch" type="button">Архив</button>
+      <button id="report" type="button">Скопировать отчёт</button>
+      <button id="goHelp" type="button">Справка</button>
+      <button id="install" type="button" hidden>Установить как приложение</button>
     </div>
-    <div class="card empty" id="emptyPlan" hidden>
-      <div id="emptyText">Задач пока нет. Нажми «+», чтобы добавить первую.</div>
-      <div style="margin-top:12px"><button type="button" id="buildBtn">Собрать план</button></div>
-    </div>
+    <textarea id="reportBox" readonly aria-label="Текст отчёта" hidden></textarea>
   </section>
 
-  <!-- ВСЕ ЗАДАЧИ -->
+  <!-- ВСЕ ЗАДАЧИ: вместо таблицы -->
   <section id="vAll" hidden>
-    <div class="kicker">Всё, что впереди</div>
-    <h2>Задачи</h2>
+    <div class="vhead"><button type="button" class="back" data-go="">‹ Сегодня</button><button type="button" id="sphBtn">Сферы</button></div>
+    <h1>Все задачи</h1>
     <div id="allBox"></div>
   </section>
 
   <!-- АРХИВ -->
   <section id="vArch" hidden>
-    <div class="kicker">Что уже сделано</div>
-    <h2>Выполненные задачи</h2>
+    <div class="vhead"><button type="button" class="back" data-go="">‹ Сегодня</button></div>
+    <h1>Архив</h1>
     <div id="archBox"></div>
   </section>
 
-  <!-- ПРАВИЛА -->
-  <section id="vRules" hidden>
-    <div class="kicker">Как это работает</div>
-    <h2>Правила</h2>
-    <div class="card"><ul class="rules" id="rulesList"></ul></div>
-
-    <div class="sec">Минимум часов в день</div>
+  <!-- СПРАВКА -->
+  <section id="vHelp" hidden>
+    <div class="vhead"><button type="button" class="back" data-go="">‹ Сегодня</button></div>
+    <h1 style="margin-bottom:16px">Справка</h1>
+    <div id="helpBox"></div>
+    <div class="sec-label">Твои данные</div>
     <div class="card">
-      <div class="two"><label class="field" style="margin:0"><span>Часов</span><input id="minH" type="number" min="0" max="12" step="0.5" inputmode="decimal"></label></div>
-    </div>
-
-    <div class="sec">Данные</div>
-    <div class="card stack">
-      <div class="muted" style="font-size:13.5px">Задачи хранятся только на этом устройстве, в этом браузере. Раз в неделю сохраняй копию: если почистить браузер или сменить телефон, без копии всё пропадёт.</div>
-      <div class="actions">
+      <p>Дела лежат только на этом устройстве, в этом браузере. Раз в неделю сохраняй копию: почистишь браузер или сменишь телефон, и вернуть их можно будет только из неё.</p>
+      <div class="acts">
         <button type="button" id="expBtn">Сохранить копию</button>
         <button type="button" id="impBtn">Загрузить копию</button>
-        <input type="file" id="impFile" accept="application/json,.json" hidden>
+        <button type="button" id="againBtn">Пройти знакомство ещё раз</button>
+        <button type="button" class="danger" id="wipeBtn">Стереть всё</button>
       </div>
-      <div class="actions">
-        <button type="button" id="repBtn">Скопировать итог дня</button>
-      </div>
-      <textarea class="out" id="outBox" readonly hidden></textarea>
-      <div class="actions"><button type="button" class="danger" id="wipeBtn">Стереть всё</button></div>
     </div>
-    <p class="muted" style="font-size:12.5px;margin:18px 4px">Совет: на айфоне открой страницу в Safari, нажми «Поделиться» → «На экран Домой». Так Планчик открывается как приложение, и данные держатся надёжнее.</p>
   </section>
 </main>
 
-<button type="button" class="fab" id="fab" aria-label="Новая задача"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>
+<input type="file" id="impFile" accept="application/json,.json" hidden>
 
-<nav class="tabs" aria-label="Разделы">
-  <button type="button" data-v="vToday" aria-current="page">Сегодня</button>
-  <button type="button" data-v="vAll">Задачи</button>
-  <button type="button" data-v="vArch">Архив</button>
-  <button type="button" data-v="vRules">Правила</button>
-</nav>
+<button id="fab" class="fab" type="button" aria-label="Новая задача" title="Новая задача" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>
+<button id="fab2" class="fab fab2" type="button" aria-label="Уже сделано, в архив" title="Уже сделано, в архив" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l3.8 4.2L18 7.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
 
-<div class="scrim" id="scrim" hidden></div>
-<form class="sheet" id="form" autocomplete="off" hidden>
-  <h3 id="fTitle">Новая задача</h3>
-  <p class="hint" id="fHint"></p>
-  <label class="field"><span>Что сделать</span><input id="fName" type="text" required maxlength="200"></label>
-  <label class="field"><span>Первый шаг или заметка</span><input id="fNote" type="text" maxlength="300"></label>
-  <div class="two">
-    <label class="field"><span>Проект</span><input id="fProj" type="text" list="projList" maxlength="40" placeholder="необязательно"></label>
-    <label class="field"><span>Дедлайн</span><input id="fDue" type="date"></label>
-  </div>
-  <datalist id="projList"></datalist>
-  <label class="field"><span>Повторять</span>
-    <select id="fRep">
-      <option value="">Не повторять</option>
-      <option value="daily">Каждый день</option>
-      <option value="weekdays">По будням</option>
-      <option value="weekly">Каждую неделю</option>
-      <option value="monthly">Каждый месяц</option>
-    </select>
-  </label>
-  <label class="check"><input type="checkbox" id="fPost"><span>Это публикация (пост, тред, рилс)<small>Поставил в отложку — значит, сделано.</small></span></label>
-  <div class="actions">
-    <button type="submit" class="solid grow" id="fSave">Добавить</button>
-    <button type="button" id="fCancel">Отмена</button>
-  </div>
-  <div class="actions" id="fExtra" hidden>
-    <button type="button" id="fMove">Перенести на завтра</button>
-    <button type="button" class="danger" id="fDel">Удалить</button>
+<div id="scrim" class="scrim" hidden></div>
+
+<form class="sheet" id="ideaForm" autocomplete="off" hidden>
+  <div class="sheet-title"><span id="ideaTitle">Новая задача</span><small id="ideaHint"></small></div>
+  <div class="form">
+    <input id="ideaText" class="full" type="text" maxlength="200" aria-label="Задача">
+    <select id="ideaSphere" aria-label="Сфера"></select>
+    <select id="ideaDirSel" aria-label="Направление"></select>
+    <input id="ideaDir" class="full" type="text" maxlength="40" placeholder="Новое направление" aria-label="Новое направление" hidden>
+    <select id="ideaLvl" aria-label="LVL"></select>
+    <select id="ideaRep" aria-label="Повтор"></select>
+    <label class="datef full"><span class="dv"></span><input id="ideaDate" type="date" aria-label="Дедлайн"></label>
+    <div class="err" id="ideaErr" role="alert"></div>
+    <button id="ideaCancel" type="button" class="ghost">Отмена</button>
+    <button id="ideaBtn" type="submit" class="solid">Добавить</button>
   </div>
 </form>
 
-<div class="toast" id="toast" role="status"></div>
+<form class="sheet" id="editForm" autocomplete="off" hidden>
+  <div class="sheet-title">Задача<small id="edSheet"></small></div>
+  <div class="form">
+    <textarea id="edTitle" class="full" rows="2" maxlength="200" aria-label="Название"></textarea>
+    <div class="lab">Сфера и направление</div>
+    <select id="edSphere" aria-label="Сфера"></select>
+    <select id="edDirSel" aria-label="Направление"></select>
+    <input id="edDir" class="full" type="text" maxlength="40" placeholder="Новое направление" aria-label="Новое направление" hidden>
+    <div class="lab">Дедлайн</div>
+    <label class="datef full"><span class="dv"></span><input id="edDate" type="date" aria-label="Дедлайн"></label>
+    <button type="button" class="quick" data-shift="today">Сегодня</button>
+    <button type="button" class="quick" data-shift="tomorrow">Завтра</button>
+    <button type="button" class="quick" data-shift="monday">Пн</button>
+    <button type="button" class="quick" data-shift="week">+7 дней</button>
+    <div class="lab">Подробности</div>
+    <textarea id="edStep" class="full" rows="4" maxlength="2000" aria-label="Подробности"></textarea>
+    <select id="edLvl" aria-label="LVL"></select>
+    <select id="edRep" aria-label="Повтор"></select>
+    <div class="err" id="edErr" role="alert"></div>
+    <button id="edCancel" type="button" class="ghost">Отмена</button>
+    <button id="edSave" type="submit" class="solid">Сохранить</button>
+    <button id="edDel" type="button" class="danger full">Удалить задачу</button>
+  </div>
+</form>
 
+<form class="sheet" id="sphForm" autocomplete="off" hidden>
+  <div class="sheet-title">Сферы<small>Чем выше сфера, тем раньше её дела в плане при одинаковых LVL и сроке.</small></div>
+  <div id="sphBox"></div>
+  <div class="addrow"><input id="sphNew" type="text" maxlength="40" placeholder="Новая сфера" aria-label="Новая сфера"><button type="button" id="sphAdd">Добавить</button></div>
+  <div class="form" style="margin-top:14px"><button type="submit" class="solid full">Готово</button></div>
+</form>
+
+<div class="toast" id="toast" role="status"></div>
 <script>
 (function(){
 "use strict";
-var KEY = "planchik-v1";
+/* ==================================================================
+   Планчик: «План дня» для людей. День, отбор, LVL, карточка и Шэф работают так же,
+   как в личном приложении, только задачи лежат в браузере, без таблицы и без Claude.
+   Пробный режим для показов и проверок: ?demo=имя&now=2027-01-11T08:30
+   (отдельное хранилище и свои часы, настоящие дела не задевает).
+   ================================================================== */
+var Q = new URLSearchParams(location.search);
+var DEMO = (Q.get("demo") || "").replace(/[^a-z0-9-]/gi, "").slice(0, 30);
+var KEY = "planchik-v2" + (DEMO ? "-demo-" + DEMO : "");
+var SHIFT = 0;
+if(DEMO && Q.get("now")){ var fake = new Date(Q.get("now")); if(!isNaN(fake)) SHIFT = fake.getTime() - Date.now(); }
 var MIN_TASKS = 5;
-var CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-/* Шэф: белый кот с галочками на ушах. Не грустит и не ругает, реагирует только на сделанное. */
+
+/* ---------- слова, которые правятся без логики ---------- */
+var LAD = { 1: "Главное", 2: "Важное", 3: "Обычное", 4: "Подождёт", 0: "Без LVL" };
+var LAD_WHY = {
+  1: "Двигает то, ради чего всё. Сделать только его, и день уже не зря.",
+  2: "Кто-то ждёт, или срок нельзя сдвинуть.",
+  3: "Нужно, чтобы жизнь шла своим ходом.",
+  4: "Приятно сделать, но мир без него не рухнет."
+};
+var REP = { daily: "каждый день", weekdays: "по будням", weekly: "каждую неделю", monthly: "каждый месяц" };
+var REP_OPTS = [["", "Один раз"], ["daily", "Каждый день"], ["weekdays", "По будням"], ["weekly", "Каждую неделю"], ["monthly", "Каждый месяц"]];
+/* Сферы, которые предлагает знакомство: название, направления внутри, пример дел. work: новые дела на выходные не ставятся. */
+var SPH = {
+  "Работа":   { dirs: ["Проекты", "Встречи", "Текучка"], work: true, eg: "Сдать отчёт в пятницу\nОтветить на письма завтра\nПланёрка каждый понедельник" },
+  "Проекты":  { dirs: ["Клиенты", "Деньги", "Стратегия", "Текучка"], work: true, eg: "Созвон с клиентом завтра\nВыставить счёт\nОбновить портфолио" },
+  "Дом":      { dirs: ["Уборка", "Покупки", "Ремонт", "Счета"], eg: "Оплатить свет завтра\nРазобрать балкон\nПолить цветы каждую неделю" },
+  "Семья":    { dirs: ["Дети", "Родители", "Праздники"], eg: "Позвонить маме сегодня\nЗаписать сына к стоматологу\nКупить подарок в субботу" },
+  "Личное":   { dirs: ["Быт", "Люди", "Отношения", "Досуг"], eg: "Записаться на стрижку\nЗабрать документы в четверг\nВстретиться с друзьями" },
+  "Здоровье": { dirs: ["Врачи", "Режим"], eg: "Записаться к врачу\nВитамины каждый день" },
+  "Спорт":    { dirs: ["Тренировки"], eg: "Тренировка каждый вторник\nКупить кроссовки" },
+  "Хобби":    { dirs: [], eg: "Дочитать книгу\nРазобрать снасти" },
+  "Учёба":    { dirs: ["Занятия", "Домашка", "Экзамены"], eg: "Сдать домашку в среду\nЗаписаться на курс" },
+  "Деньги":   { dirs: ["Счета", "Кредиты", "Накопления"], eg: "Платёж по кредиту каждый месяц\nПосчитать расходы" }
+};
+var BIZ = { dirs: ["Клиенты", "Деньги", "Команда", "Стратегия", "Текучка"], work: true, eg: "Созвон с партнёром завтра\nПроверить остатки в пятницу\nНайти управляющего" };
+var OWN = { dirs: [], eg: "Первое, что приходит в голову" };
+var WHO = [["job", "Работаю по найму"], ["biz", "Свой бизнес"], ["self", "Работаю на себя"], ["home", "Дом и семья"], ["study", "Учусь"], ["rest", "Сейчас отдыхаю"]];
+var WHO_SPH = { job: ["Работа"], biz: [], self: ["Проекты"], home: ["Дом", "Семья"], study: ["Учёба"], rest: ["Хобби"] };
+var WHY = [
+  ["head", "Всё держу в голове", "Тогда так: всё, что вспомнилось, сразу записывай через плюс. В голове останется только сегодняшний день."],
+  ["grab", "Хватаюсь за всё сразу", "Тогда начинай сверху, с единицы. Остальное подождёт, я прослежу."],
+  ["dates", "Забываю про сроки", "Поставь делу день, и утром я сам положу его сверху."],
+  ["quit", "Бросаю любые планеры", "Не заходить пару дней можно. Переписывать ничего не придётся: сегодняшнее и то, что осталось, будет ждать на месте."],
+  ["endless", "День никак не кончается", "Здесь у дня есть конец. Отмечено всё, значит, закрыто, дальше только по желанию."],
+  ["life", "Работа съедает остальное", "У остального будет своя полка. Домашние дела и спорт встанут в план рядом с работой."]
+];
+var HELP = [
+  ["Как проходит день", ["Сверху лежат дела со сроком сегодня и те, что остались с прошлых дней. Если их меньше пяти, Планчик добирает ближайшие по сроку.", "Отмечай сделанное. Когда отмечено всё, день закрыт, и ниже открывается план на завтра. Можно остановиться, можно взять ещё.", "Закрывать день руками не нужно. Что осталось, утром придёт снова."]],
+  ["LVL, или что важнее", ["LVL показывает важность дела, от 1 до 4. В плане сначала стоят единицы, потом двойки и дальше по порядку.", "@legend", "Если сомневаешься, ставь 3. Единиц хватит двух или трёх."]],
+  ["Дедлайн", ["Это день, когда дело должно оказаться перед глазами. Ставь тот, когда возьмёшься, даже если крайний срок позже.", "Прошёл срок, а дело осталось? Оно не пропадёт. Шэф принесёт его утром, и ты сделаешь или поставишь другой день."]],
+  ["Сферы и направления", ["Сфера это большой кусок жизни: дом, работа, спорт. Порядок важен: при одинаковых LVL и сроке выше встанет дело из той сферы, что стоит раньше.", "Направление делит сферу на части, например «Покупки» и «Ремонт» внутри «Дома». Можно не заполнять.", "Переименовать, добавить или переставить сферы: «Все задачи», кнопка «Сферы»."]],
+  ["Карточка дела", ["Подержи палец на деле, а на компьютере нажми правой кнопкой. Внутри название, сфера, день, повтор, LVL и подробности.", "Отсюда же дело переносят на другой день или удаляют."]],
+  ["Плюс и галочка внизу", ["Плюс записывает новое дело. Без сферы оно уйдёт в «Идеи» и в план не попадёт, пока не дашь ему сферу и день.", "Галочка записывает то, что уже сделано, сразу в архив."]],
+  ["Повторы и напоминания", ["Повторяющееся дело после отметки само встаёт на следующий раз: каждый день, по будням, раз в неделю или раз в месяц.", "Начни название со времени, например «14:00 стрижка», и появится кнопка «Напомнить». Она отдаст файл для календаря с сигналом за 15 минут."]],
+  ["Правила Планчика", ["@rules"]],
+  ["Кто такой Шэф", ["Шотландский элегантный фраер. Спит, пока нет галочек, просыпается от первой и доволен, когда сделано всё.", "За несделанное не ругает никогда."]],
+  ["Как поставить на телефон", ["Айфон: открой Планчик в Safari, нажми «Поделиться», потом «На экран Домой». Андроид: меню браузера, «Установить приложение».", "Дела в браузере и на экране «Домой» хранятся отдельно. Поэтому лучше поставить сразу, а если дела уже записаны, перенеси их копией."]]
+];
+var RULES = [
+  ["4 часа это минимум, а не норма", "Набралось четыре часа работы, и хватит. Дальше только по желанию."],
+  ["В плане минимум 5 дел", "Если со сроком на сегодня меньше, Планчик доберёт ближайшие."],
+  ["Отложка = сделано", "Пост стоит в отложке, значит, можно отмечать."],
+  ["Днём дела не подкидываются", "Вместо сделанного новое не появится. Ещё одно берут сами, кнопкой «Взять ещё»."],
+  ["Завтра открывается, когда закрыто сегодня", "Управишься раньше, берись за завтрашнее."],
+  ["Сделанное уходит в архив", "Утром, чтобы не мелькало. Повторяющиеся дела остаются и получают новую дату."]
+];
+
+/* ---------- Шэф ---------- */
+var CHECK_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var CW = "#F7F5F0", CO = "#CFCAC0", CD = "#1F2430", CP = "#E8A598";
 function catInner(state){
   var ears = ["M11 32 L13 10 L29 22 Z", "M53 32 L51 10 L35 22 Z"], s = "";
@@ -281,460 +420,845 @@ function catInner(state){
   return s;
 }
 function catSVG(state){ return '<svg viewBox="7 7 50 50" aria-hidden="true">' + catInner(state) + '</svg>'; }
-var REP = { daily: "каждый день", weekdays: "по будням", weekly: "каждую неделю", monthly: "каждый месяц" };
 
-/* Тексты правил. Их можно переписать своим голосом, логика от них не зависит. */
-var RULES = [
-  ["4 часа — минимум, а не норма", "Набрал минимум — день уже засчитан. Всё, что сверху, по желанию, а не по долгу."],
-  ["В плане минимум 5 задач", "Если на сегодня меньше пяти, Планчик сам добирает ближайшие по дедлайну."],
-  ["Отложка = сделано", "Пост или тред, поставленный в отложку, засчитывается как выполненный. Наделал публикаций впрок — эти дни закрыты."],
-  ["Днём задачи не подкидываются", "Новую задачу можно записать в любой момент, но в сегодняшний план она не попадёт. Сначала закрой день, потом решай, что добавить."],
-  ["Следующий день открывается после закрытия этого", "Пока не закрыт текущий план, новый не начинается. Закрыл раньше — можно браться за завтрашний."],
-  ["Сделанное уходит в архив", "Выполненное переезжает в «Выполненные задачи». Повторяющиеся задачи остаются и получают новую дату."]
-];
-
+/* ---------- мелочи ---------- */
 var $ = function(id){ return document.getElementById(id); };
 var pad = function(n){ return String(n).padStart(2, "0"); };
-var memOnly = false;
-
-/* ---------- даты ---------- */
-function iso(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
-function fromIso(s){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? new Date(+m[1], +m[2]-1, +m[3]) : null; }
-function todayIso(){ return iso(new Date()); }
-function addDays(s, n){ var d = fromIso(s); d.setDate(d.getDate() + n); return iso(d); }
-function maxIso(a, b){ return a > b ? a : b; }
-function short(s){ var d = fromIso(s); return d ? pad(d.getDate()) + "." + pad(d.getMonth()+1) : ""; }
-function longDate(s){ return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long" }).format(fromIso(s)); }
-function weekday(s, len){ return new Intl.DateTimeFormat("ru-RU", { weekday: len || "long" }).format(fromIso(s)); }
-function cap(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text !== undefined) e.textContent = text; return e; }
+function btn(cls, text, fn){ var b = el("button", cls, text); b.type = "button"; if(fn) b.addEventListener("click", fn); return b; }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function cap(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+function plural(n, one, few, many){ var a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; }
+
+/* ---------- даты: строки ГГГГ-ММ-ДД ---------- */
+function now(){ return new Date(Date.now() + SHIFT); }
+function iso(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function fromIso(s){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+function addDays(s, n){ var d = fromIso(s); d.setDate(d.getDate() + n); return iso(d); }
+function dow(s){ return fromIso(s).getDay(); }
+function isWeekend(s){ return dow(s) === 0 || dow(s) === 6; }
+function skipWeekend(s){ while(isWeekend(s)) s = addDays(s, 1); return s; }
+function addMonth(s, day){ var d = fromIso(s), want = day || d.getDate(); var x = new Date(d.getFullYear(), d.getMonth() + 1, 1); var last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate(); x.setDate(Math.min(want, last)); return iso(x); }
+function short(s){ var d = fromIso(s); return d ? pad(d.getDate()) + "." + pad(d.getMonth() + 1) : ""; }
+function fmt(s, o){ return new Intl.DateTimeFormat("ru-RU", o).format(fromIso(s)); }
+function longDate(s){ return fmt(s, { day: "numeric", month: "long" }); }
+function wdShort(s){ return fmt(s, { weekday: "short" }); }
+function wdLong(s){ return fmt(s, { weekday: "long" }); }
+function diffDays(a, b){ return Math.round((Date.UTC.apply(null, ymd(a)) - Date.UTC.apply(null, ymd(b))) / 864e5); }
+function ymd(s){ var d = fromIso(s); return [d.getFullYear(), d.getMonth(), d.getDate()]; }
+function dateWords(s){
+  if(!s) return "Выбери день";
+  var k = diffDays(s, today), w = k === 0 ? "Сегодня" : k === 1 ? "Завтра" : cap(wdShort(s));
+  return w + ", " + longDate(s);
+}
 
 /* ---------- хранилище ---------- */
-var S;
-function fresh(){ return { v: 1, tasks: [], archive: [], days: [], day: null, settings: { minHours: 4 } }; }
+var S, memOnly = false, today = iso(now());
+function fresh(){ return { v: 2, profile: { name: "", who: [], why: [] }, spheres: [], tasks: [], archive: [], pins: { day: "", ids: [] }, seen: {}, startedAt: "", copyAt: "", onboarded: false, ob: null }; }
+function str(x, n){ return typeof x === "string" ? x.slice(0, n || 200) : ""; }
+function okIso(x){ return fromIso(x) ? x : ""; }
+function normalize(x){
+  if(x && x.v !== 2 && Array.isArray(x.tasks)) x = fromV1(x);
+  var f = fresh(); x = x && typeof x === "object" ? x : f;
+  var arr = function(a){ return Array.isArray(a) ? a : []; };
+  f.profile = { name: str(x.profile && x.profile.name, 40), who: arr(x.profile && x.profile.who), why: arr(x.profile && x.profile.why) };
+  f.spheres = arr(x.spheres).filter(function(s){ return s && s.id && s.name; }).map(function(s){ return { id: String(s.id), name: str(s.name, 40), kind: str(s.kind, 10) }; });
+  var ids = new Set(f.spheres.map(function(s){ return s.id; }));
+  f.tasks = arr(x.tasks).filter(function(t){ return t && str(t.title).trim(); }).map(function(t){
+    var lvl = parseInt(t.lvl, 10);
+    return { id: String(t.id || uid()), title: str(t.title).trim(), sphere: ids.has(t.sphere) ? t.sphere : "", dir: str(t.dir, 40), lvl: lvl >= 1 && lvl <= 4 ? lvl : 0, due: okIso(t.due), step: str(t.step, 2000), repeat: REP[t.repeat] ? t.repeat : "", mday: +t.mday || 0, created: +t.created || Date.now(), doneOn: okIso(t.doneOn) };
+  });
+  f.archive = arr(x.archive).filter(function(a){ return a && str(a.title) && okIso(a.day); }).map(function(a){
+    return { id: String(a.id || uid()), title: str(a.title), sphere: str(a.sphere, 40), dir: str(a.dir, 40), lvl: +a.lvl || 0, due: okIso(a.due), step: str(a.step, 2000), day: a.day, repeat: REP[a.repeat] ? a.repeat : "" };
+  });
+  f.pins = x.pins && Array.isArray(x.pins.ids) ? { day: str(x.pins.day, 10), ids: x.pins.ids.map(String) } : f.pins;
+  f.seen = x.seen && typeof x.seen === "object" ? x.seen : {};
+  f.startedAt = okIso(x.startedAt); f.copyAt = okIso(x.copyAt);
+  f.onboarded = !!x.onboarded; f.ob = x.ob && typeof x.ob === "object" ? x.ob : null;
+  return f;
+}
+/* Копия или данные первой версии Планчика: проекты становятся сферами, заметка уходит в подробности. */
+function fromV1(x){
+  var n = fresh(), map = {};
+  function sph(name){ name = str(name, 40).trim() || "Личное"; if(!map[name]){ map[name] = uid(); n.spheres.push({ id: map[name], name: name, kind: "" }); } return map[name]; }
+  var day = x.day || {}, done = day.done || {};
+  x.tasks.forEach(function(t){ if(t && t.title) n.tasks.push({ id: t.id, title: t.title, sphere: sph(t.project), due: t.due || iso(now()), step: t.note || "", repeat: t.repeat || "", created: t.created, doneOn: done[t.id] ? day.date : "" }); });
+  (Array.isArray(x.archive) ? x.archive : []).forEach(function(a){ if(a && a.title) n.archive.push({ id: a.id, title: a.title, sphere: a.project || "", day: a.day, repeat: a.repeat || "" }); });
+  n.onboarded = n.tasks.length > 0 || n.archive.length > 0;
+  n.startedAt = iso(now());
+  return n;
+}
 function load(){
   try{
     var raw = localStorage.getItem(KEY);
+    if(!raw && !DEMO) raw = localStorage.getItem("planchik-v1");
     S = normalize(raw ? JSON.parse(raw) : fresh());
-  }catch(e){ S = fresh(); memOnly = true; }
-}
-function normalize(x){
-  x = x || fresh();
-  x.tasks = Array.isArray(x.tasks) ? x.tasks : []; x.archive = Array.isArray(x.archive) ? x.archive : [];
-  x.days = Array.isArray(x.days) ? x.days : [];
-  x.settings = x.settings || { minHours: 4 };
-  if(typeof x.settings.minHours !== "number") x.settings.minHours = 4;
-  if(x.day && (!Array.isArray(x.day.plan) || !x.day.date)) x.day = null;
-  if(x.day){ x.day.done = x.day.done || {}; x.day.ahead = x.day.ahead || {}; x.day.minutes = x.day.minutes || 0; }
-  return x;
+  }catch(e){
+    S = fresh();
+    try{ localStorage.setItem("planchik-try", "1"); localStorage.removeItem("planchik-try"); }catch(e2){ memOnly = true; }
+  }
 }
 function save(){
   if(memOnly) return;
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }
-  catch(e){ memOnly = true; toast("Браузер не даёт сохранять. Сделай копию в «Правилах»."); }
+  catch(e){ memOnly = true; banner(); }
 }
 function task(id){ for(var i = 0; i < S.tasks.length; i++) if(S.tasks[i].id === id) return S.tasks[i]; return null; }
+function sphereOf(id){ for(var i = 0; i < S.spheres.length; i++) if(S.spheres[i].id === id) return S.spheres[i]; return null; }
+function sphereIdx(id){ for(var i = 0; i < S.spheres.length; i++) if(S.spheres[i].id === id) return i; return 99; }
+function sphereDef(s){ return s ? (s.kind === "biz" ? BIZ : SPH[s.kind] || SPH[s.name] || OWN) : OWN; }
 
-/* ---------- отбор плана ---------- */
-function byDue(a, b){
+/* ---------- день: отбор тот же, что в «Плане дня» ---------- */
+function isDone(t){ return t.doneOn === today; }
+function pinned(t){ return S.pins.day === today && S.pins.ids.indexOf(t.id) !== -1; }
+function pin(t){ if(S.pins.day !== today) S.pins = { day: today, ids: [] }; if(S.pins.ids.indexOf(t.id) === -1) S.pins.ids.push(t.id); }
+function unpin(t){ S.pins.ids = S.pins.ids.filter(function(x){ return x !== t.id; }); }
+function cmp(a, b){
   var da = a.due || "9999-99-99", db = b.due || "9999-99-99";
   if(da !== db) return da < db ? -1 : 1;
-  return (a.created || 0) - (b.created || 0);
+  var la = a.lvl || 9, lb = b.lvl || 9;
+  if(la !== lb) return la - lb;
+  var sa = sphereIdx(a.sphere), sb = sphereIdx(b.sphere);
+  if(sa !== sb) return sa - sb;
+  return a.created - b.created;
 }
-/* Правило «минимум 5»: всё со сроком на этот день или раньше, а если меньше пяти — добор ближайших по дедлайну. */
-function buildPlan(date){
-  var due = S.tasks.filter(function(t){ return t.due && t.due <= date; }).sort(byDue);
-  /* повторяющиеся в добор не берём: они вернутся сами в свой день */
-  var rest = S.tasks.filter(function(t){ return !(t.due && t.due <= date) && !t.repeat; }).sort(byDue);
-  return due.concat(rest.slice(0, Math.max(0, MIN_TASKS - due.length))).map(function(t){ return t.id; });
+function cmpL(a, b){ var la = a.lvl || 9, lb = b.lvl || 9; return la !== lb ? la - lb : cmp(a, b); }
+function live(){ return S.tasks.filter(function(t){ return !!t.sphere; }); }
+function pick(){
+  var due = [], ahead = [];
+  live().forEach(function(t){ (t.due && t.due <= today ? due : ahead).push(t); });
+  due.sort(cmp); ahead.sort(cmp);
+  var forced = ahead.filter(function(t){ return isDone(t) || pinned(t); });
+  var rest = ahead.filter(function(t){ return forced.indexOf(t) === -1; });
+  var fill = rest.slice(0, Math.max(0, MIN_TASKS - due.length - forced.length));
+  return due.concat(forced.concat(fill).sort(cmp));
 }
-function openDay(date){
-  S.day = { date: date, plan: buildPlan(date), done: {}, ahead: {}, minutes: 0, runningSince: null, openedAt: Date.now() };
-  save();
+function nextDayPlan(shown){
+  var tm = addDays(today, 1), seen = new Set(shown.map(function(t){ return t.id; }));
+  var open = live().filter(function(t){ return !isDone(t) && !seen.has(t.id); });
+  var due = open.filter(function(t){ return t.due && t.due <= tm; }).sort(cmp);
+  var rest = open.filter(function(t){ return due.indexOf(t) === -1; }).sort(cmp);
+  return { date: tm, list: due.concat(rest.slice(0, Math.max(0, MIN_TASKS - due.length))).sort(cmpL) };
 }
-function ensureDay(){
-  if(!S.day) openDay(todayIso());
-  /* задачи, удалённые из списка, убираем из плана */
-  S.day.plan = S.day.plan.filter(function(id){ return !!task(id); });
+function nextCandidate(shown){
+  var seen = new Set(shown.map(function(t){ return t.id; }));
+  return live().filter(function(t){ return !isDone(t) && !seen.has(t.id); }).sort(cmp)[0] || null;
 }
-
-/* ---------- время ---------- */
-function minutesNow(){
-  var m = S.day.minutes;
-  if(S.day.runningSince) m += Math.floor((Date.now() - S.day.runningSince) / 60000);
-  return m;
-}
-function fmtMin(m){ return Math.floor(m / 60) + " ч " + pad(m % 60) + " мин"; }
-function stopTimer(){
-  if(S.day.runningSince){ S.day.minutes = minutesNow(); S.day.runningSince = null; }
-}
-
-/* ---------- повтор ---------- */
-function nextDue(t, base, times){
-  var d = base;
-  for(var i = 0; i < Math.max(1, times || 1); i++){
-    if(t.repeat === "daily") d = addDays(d, 1);
-    else if(t.repeat === "weekly") d = addDays(d, 7);
-    else if(t.repeat === "weekdays"){ do { d = addDays(d, 1); } while([0, 6].indexOf(fromIso(d).getDay()) !== -1); }
-    else if(t.repeat === "monthly"){ var x = fromIso(d); var day = x.getDate(); x.setMonth(x.getMonth() + 1); if(x.getDate() !== day) x.setDate(0); d = iso(x); }
-  }
+/* Следующая дата повторяющегося дела, отмеченного в день mk. */
+function nextDue(t, mk){
+  var d = t.due || mk;
+  if(t.repeat === "weekly"){ do { d = addDays(d, 7); } while(d <= mk); }
+  else if(t.repeat === "monthly"){ do { d = addMonth(d, t.mday); } while(d <= mk); }
+  else { d = addDays(mk > d ? mk : d, 1); if(d < today) d = today; if(t.repeat === "weekdays") d = skipWeekend(d); }
   return d;
 }
-
-/* ---------- закрытие дня ---------- */
-function planTasks(){ return S.day.plan.map(task).filter(Boolean); }
-function isDone(t){ return !!S.day.done[t.id]; }
-function closeDay(){
-  stopTimer();
-  var day = S.day, closedOn = todayIso(), doneTitles = [];
-  planTasks().forEach(function(t){
-    var how = day.done[t.id]; if(!how) return;
-    doneTitles.push(t.title);
-    S.archive.unshift({ id: uid(), title: t.title, project: t.project || "", day: day.date, closedOn: closedOn, post: !!t.post, repeat: t.repeat || "" });
-    if(t.repeat){
-      /* повторяющаяся остаётся и получает новую дату; для публикаций учитываем, на сколько вперёд стоит отложка */
-      var base = maxIso(t.due || day.date, day.date);
-      t.due = nextDue(t, base, t.post ? (day.ahead[t.id] || 1) : 1);
-    } else {
-      S.tasks = S.tasks.filter(function(x){ return x.id !== t.id; });
+/* Утренняя уборка: вчерашние отметки уходят в архив, повторяющиеся получают новую дату. */
+function sweep(){
+  var keep = [], moved = false;
+  S.tasks.forEach(function(t){
+    if(t.doneOn && t.doneOn < today){
+      moved = true;
+      var s = sphereOf(t.sphere);
+      S.archive.push({ id: uid(), title: t.title, sphere: s ? s.name : "", dir: t.dir, lvl: t.lvl, due: t.due, step: t.step, day: t.doneOn, repeat: t.repeat });
+      if(!t.repeat) return;
+      t.due = nextDue(t, t.doneOn); t.doneOn = "";
     }
+    /* ежедневное, пропущенное вчера, сегодня просто сегодняшнее: вчерашнее уже не наверстать */
+    if((t.repeat === "daily" || t.repeat === "weekdays") && !t.doneOn && t.due && t.due < today){ t.due = t.repeat === "weekdays" ? skipWeekend(today) : today; moved = true; }
+    keep.push(t);
   });
-  S.days.unshift({ date: day.date, minutes: day.minutes, done: doneTitles.length });
-  if(S.days.length > 400) S.days.length = 400;
-  if(S.archive.length > 3000) S.archive.length = 3000;
-  /* следующий день: завтра относительно закрытого, но не раньше сегодняшнего числа */
-  openDay(maxIso(addDays(day.date, 1), todayIso()));
+  S.tasks = keep;
+  if(S.archive.length > 3000) S.archive = S.archive.slice(-3000);
+  if(moved) save();
+}
+function turnDay(){
+  var d = iso(now());
+  if(d === today) return false;
+  today = d; todayOpen = false; sweep();
+  return true;
 }
 
 /* ---------- отрисовка: Сегодня ---------- */
-function deadlineText(t, date){
+var shown = [], todayOpen = false;
+function deadlineLabel(t){
   if(!t.due) return { text: "без срока" };
-  if(t.due < date) return { text: "просрочено с " + short(t.due), late: true };
-  if(t.due === date) return { text: date === todayIso() ? "сегодня" : "срок в этот день" };
-  return { text: short(t.due) + ", " + weekday(t.due, "short") };
+  var k = diffDays(t.due, today);
+  if(k < 0) return { text: "просрочено, " + short(t.due), late: !isDone(t) };
+  if(k === 0) return { text: "сегодня" };
+  return { text: short(t.due) + ", " + wdShort(t.due) };
 }
-function rowFor(t, opts){
-  var li = document.createElement("li");
-  var done = opts.inPlan && isDone(t);
-  li.className = "row" + (done ? " done" : "");
-  if(opts.inPlan){
-    var b = document.createElement("button");
-    b.type = "button"; b.className = "tick"; b.innerHTML = CHECK;
-    b.setAttribute("aria-label", (done ? "Снять отметку: " : "Отметить: ") + t.title);
-    b.addEventListener("click", function(){ toggle(t); });
-    li.appendChild(b);
-  }
-  var body = document.createElement("div"); body.className = "body";
-  body.addEventListener("click", function(){ openForm(t); });
-  var ti = document.createElement("div"); ti.className = "title"; ti.textContent = t.title; body.appendChild(ti);
-  if(t.note){ var n = document.createElement("div"); n.className = "sub"; n.textContent = t.note; body.appendChild(n); }
-  var meta = document.createElement("div"); meta.className = "meta";
-  if(t.project){ var p = document.createElement("span"); p.className = "proj"; p.textContent = t.project; meta.appendChild(p); }
-  var dl = deadlineText(t, opts.date || todayIso());
-  var d = document.createElement("span"); d.textContent = dl.text; if(dl.late && !done) d.className = "late"; meta.appendChild(d);
-  if(dl.late && !done){ var sm = document.createElement("span"); sm.className = "shef-mini"; sm.innerHTML = catSVG("awake"); sm.appendChild(document.createTextNode("Шэф принёс")); meta.appendChild(sm); }
-  if(t.repeat){ var r = document.createElement("span"); r.textContent = REP[t.repeat]; meta.appendChild(r); }
-  if(t.post){ var po = document.createElement("span"); po.className = "pill"; po.textContent = done ? "в отложке = сделано" : "публикация"; meta.appendChild(po); }
-  if(opts.tag){ var tg = document.createElement("span"); tg.className = "pill"; tg.textContent = opts.tag; meta.appendChild(tg); }
+function bodyOf(t, noSphere){
+  var body = el("div", "body");
+  body.appendChild(el("div", "title", t.title));
+  if(t.step) body.appendChild(el("div", "step", t.step));
+  var meta = el("div", "meta");
+  if(t.lvl) meta.appendChild(el("span", "lad", t.lvl));
+  var s = sphereOf(t.sphere), tag = [noSphere ? "" : s ? s.name : "Идеи", t.dir && (!s || t.dir !== s.name) ? t.dir : ""].filter(Boolean).join(" · ");
+  if(tag) meta.appendChild(el("span", "tag", tag));
+  var dl = deadlineLabel(t);
+  if(t.sphere || t.due) meta.appendChild(el("span", dl.late ? "late" : "", dl.text));
+  if(dl.late){ var sm = el("span", "shef-mini"); sm.innerHTML = catSVG("awake"); sm.appendChild(document.createTextNode("Шэф принёс")); meta.appendChild(sm); }
+  if(t.repeat) meta.appendChild(el("span", "", REP[t.repeat]));
+  var at = isDone(t) ? null : eventTime(t);
+  if(at) meta.appendChild(btn("remind", "Напомнить", function(ev){ ev.preventDefault(); ev.stopPropagation(); remind(t, at); }));
   body.appendChild(meta);
-  if(done && t.post && t.repeat){
-    var a = document.createElement("div"); a.className = "ahead";
-    var k = S.day.ahead[t.id] || 1;
-    var minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−";
-    var plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+";
-    var lbl = document.createElement("span"); lbl.textContent = "Наперёд закрыто дней: " + k;
-    minus.disabled = k <= 1;
-    minus.addEventListener("click", function(e){ e.stopPropagation(); S.day.ahead[t.id] = Math.max(1, k - 1); save(); render(); });
-    plus.addEventListener("click", function(e){ e.stopPropagation(); S.day.ahead[t.id] = Math.min(60, k + 1); save(); render(); });
-    a.appendChild(lbl); a.appendChild(minus); a.appendChild(plus);
-    a.addEventListener("click", function(e){ e.stopPropagation(); });
-    body.appendChild(a);
-  }
-  li.appendChild(body);
+  return body;
+}
+function buildRow(t){
+  var li = el("li", "row" + (isDone(t) ? " done" : ""));
+  var label = el("label"), input = el("input", "chk");
+  input.type = "checkbox"; input.checked = isDone(t);
+  input.addEventListener("change", function(){ toggle(t, input.checked); });
+  var box = el("span", "box"); box.innerHTML = CHECK_SVG;
+  label.appendChild(input); label.appendChild(box); label.appendChild(bodyOf(t));
+  longPress(label, t);
+  li.appendChild(label);
   return li;
 }
-function toggle(t){
-  if(S.day.done[t.id]) delete S.day.done[t.id];
-  else S.day.done[t.id] = t.post ? "otl" : "done";
-  save(); render();
+function toggle(t, want){
+  t.doneOn = want ? today : ""; pin(t); save(); render();
+}
+function banner(){
+  $("banner").hidden = !memOnly;
+  $("bannerText").textContent = "Браузер не даёт сохранять дела. Открой Планчик в обычном окне, без режима инкогнито.";
 }
 function renderToday(){
-  var day = S.day, today = todayIso();
-  var label = day.date === today ? "план дня" : day.date > today ? "план на " + (day.date === addDays(today, 1) ? "завтра" : weekday(day.date)) : "день ещё не закрыт";
-  $("kicker").textContent = cap(weekday(day.date)) + " · " + label;
-  $("date").textContent = longDate(day.date);
-  var late = $("lateNote");
-  if(day.date < today){ late.hidden = false; late.textContent = "Этот план с " + longDate(day.date) + ". Новый день откроется, когда закроешь этот."; }
-  else late.hidden = true;
-  var ahead = day.date > today;
-
-  var list = planTasks();
-  var n = list.filter(isDone).length;
-  $("nDone").textContent = n; $("nAll").textContent = list.length;
-  $("fill").style.width = list.length ? Math.round(n / list.length * 100) + "%" : "0";
-
-  var box = $("planBox"); box.replaceChildren();
-  var dueOnes = list.filter(function(t){ return t.due && t.due <= day.date; });
-  var fill = list.filter(function(t){ return dueOnes.indexOf(t) === -1; });
-  function group(title, small, items){
+  $("kicker").textContent = cap(wdLong(today)) + " · план дня";
+  $("date").textContent = longDate(today);
+  banner();
+  shown = pick();
+  var n = shown.filter(isDone).length, all = shown.length > 0 && n === shown.length;
+  var box = $("groups"); box.replaceChildren();
+  [1, 2, 3, 4, 0].forEach(function(l){
+    var items = shown.filter(function(t){ return t.lvl === l; }).sort(cmpL);
     if(!items.length) return;
-    var s = document.createElement("div"); s.className = "sec"; s.textContent = title;
-    if(small){ var sm = document.createElement("small"); sm.textContent = small; s.appendChild(sm); }
-    var ul = document.createElement("ul"); ul.className = "list";
-    items.forEach(function(t){ ul.appendChild(rowFor(t, { inPlan: true, date: day.date })); });
-    box.appendChild(s); box.appendChild(ul);
-  }
-  group("Срок сегодня или раньше", "", dueOnes);
-  group("Ближайшие по сроку", dueOnes.length ? "добрано до пяти" : "", fill);
-
-  var all = list.length > 0 && n === list.length;
-  $("closeBox").hidden = !all;
-  $("allCat").innerHTML = catSVG("happy");
-  /* закрытый день: сделанное уже в архиве, ниже план на следующий */
-  $("closedCard").hidden = !ahead || all;
-  $("closedCat").innerHTML = catSVG("happy");
-  $("closedHint").textContent = list.length ? "Ниже план на " + (day.date === addDays(today, 1) ? "завтра" : longDate(day.date)) + ". Отмечать можно уже сейчас. Сделанное лежит в «Архиве»." : "Сделанное лежит в «Архиве».";
-  var st = (!list.length || n === 0) ? "sleep" : "awake";
-  $("catline").hidden = all || ahead;
-  $("catlineCat").innerHTML = catSVG(st);
-  $("catlineText").textContent = !list.length ? "Задач нет. Шэф спит спокойно, и тебе можно." : (n === 0 ? "Шэф спит. Первая галочка его разбудит." : "Шэф проснулся и следит: " + n + " из " + list.length + ".");
-  $("door").hidden = all || ahead || !list.length;
+    box.appendChild(el("div", "sec-label", (l ? l + " · " : "") + LAD[l]));
+    var ul = el("ul", "list"); items.forEach(function(t){ ul.appendChild(buildRow(t)); }); box.appendChild(ul);
+  });
+  $("empty").hidden = shown.length > 0;
+  $("empty").textContent = S.tasks.length ? "В плане пусто. Всё записанное лежит во «Всех задачах»." : "Дел пока нет. Нажми плюс и запиши первое.";
+  $("done").textContent = n; $("total").textContent = shown.length;
+  $("fill").style.width = shown.length ? Math.round(n / shown.length * 100) + "%" : "0";
+  $("closed").hidden = !all;
+  $("groups").hidden = all && !todayOpen;
+  $("tip").hidden = all || !shown.length || !!S.seen.card;
+  $("catline").hidden = all;
+  $("catlineCat").innerHTML = catSVG(n ? "awake" : "sleep");
+  $("catlineText").textContent = !shown.length ? "Задач нет. Шэф спит спокойно, и тебе можно." : n === 0 ? "Шэф спит. Первая галочка его разбудит." : "Шэф проснулся и следит: " + n + " из " + shown.length + ".";
+  $("door").hidden = all || !shown.length;
   $("doorCat").innerHTML = catSVG("awake");
+  $("closedCat").innerHTML = catSVG("happy");
+  $("toggleToday").textContent = todayOpen ? "Свернуть сегодняшние" : "Показать сегодняшние (" + n + ")";
+  $("tomorrowSec").hidden = true;
+  $("more").hidden = !(all && nextCandidate(shown));
   if(all){
-    var m = minutesNow(), need = S.settings.minHours * 60;
-    $("closeHint").textContent = m >= need || need === 0
-      ? "Всё сделано. Закрой день, и откроется следующий."
-      : "Всё сделано. По времени " + fmtMin(m) + " из " + fmtMin(need) + " минимума, но закрыть день можно уже сейчас.";
+    var np = nextDayPlan(shown);
+    $("closedHint").textContent = np.list.length ? "Ниже план на завтра. Отмечать его можно уже сейчас." : "Открытых задач больше нет.";
+    if(np.list.length){
+      $("tomorrowLabel").textContent = "На завтра · " + short(np.date) + ", " + wdLong(np.date);
+      $("tomorrowList").replaceChildren.apply($("tomorrowList"), np.list.map(buildRow));
+      $("tomorrowSec").hidden = false;
+    }
   }
-  $("emptyPlan").hidden = list.length > 0;
-  if(!list.length){
-    $("emptyText").textContent = S.tasks.length ? "В этом плане пусто, а задачи есть. Собери план из них." : "Задач пока нет. Нажми «+», чтобы добавить первую.";
-    $("buildBtn").hidden = !S.tasks.length;
-  }
-  renderTimer();
+  renderStamp();
 }
-function renderTimer(){
-  var m = minutesNow(), need = Math.round(S.settings.minHours * 60);
-  $("tVal").textContent = fmtMin(m);
-  $("minLabel").textContent = "минимум " + fmtHours(S.settings.minHours);
-  $("tHint").textContent = need === 0 ? "минимум не задан" : m >= need ? "Минимум есть. Дальше только по желанию." : "до минимума " + fmtMin(need - m);
-  $("tRun").textContent = S.day.runningSince ? "Пауза" : "Старт";
+/* Раз в неделю внизу тихо появляется предложение сохранить копию. */
+function renderStamp(){
+  var st = $("stamp"), from = S.copyAt || S.startedAt, days = from ? diffDays(today, from) : 0;
+  st.replaceChildren(document.createTextNode(S.copyAt ? "Дела лежат на этом устройстве. Копия от " + short(S.copyAt) + "." : "Дела лежат на этом устройстве."));
+  if(days >= 7 && S.tasks.length){ st.appendChild(document.createTextNode(" ")); st.appendChild(btn("link", "Сохранить копию", exportCopy)); }
 }
-function fmtHours(h){ return String(h).replace(".", ",") + " ч"; }
 
-/* ---------- отрисовка: Задачи ---------- */
+/* ---------- напоминание: файл календаря с сигналом за 15 минут ---------- */
+function eventTime(t){
+  var m = /^([01]?\d|2[0-3]):([0-5]\d)(?!\d)/.exec(t.title);
+  if(!m || !t.due) return null;
+  var d = fromIso(t.due); d.setHours(+m[1], +m[2]);
+  return d.getTime() > now().getTime() ? d : null;
+}
+function icsTime(d){ return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "T" + pad(d.getHours()) + pad(d.getMinutes()) + "00"; }
+function remind(t, at){
+  var esc = function(s){ return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); };
+  var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Planchik//RU", "BEGIN:VEVENT", "UID:" + t.id + "-" + icsTime(at) + "@planchik", "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""), "DTSTART:" + icsTime(at), "DTEND:" + icsTime(new Date(at.getTime() + 36e5)), "SUMMARY:" + esc(t.title), "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc(t.title), "TRIGGER:-PT15M", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  download(new Blob([ics], { type: "text/calendar;charset=utf-8" }), "planchik-" + t.due + ".ics");
+  toast("Открой файл, и календарь поставит сигнал за 15 минут");
+}
+function download(blob, name){
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+
+/* ---------- долгое нажатие и правый клик открывают карточку ---------- */
+var lpTimer = null, lpFired = false, lpStart = null, lpEl = null, swallowUntil = 0;
+function lpCancel(){ clearTimeout(lpTimer); lpTimer = null; if(lpEl){ lpEl.classList.remove("holding"); lpEl = null; } }
+function lpRelease(){ lpCancel(); if(lpFired){ lpFired = false; swallowUntil = Date.now() + 450; } }
+window.addEventListener("pointerup", lpRelease, true);
+window.addEventListener("pointercancel", lpRelease, true);
+window.addEventListener("scroll", lpCancel, true);
+window.addEventListener("pointermove", function(e){ if(lpTimer && lpStart && Math.abs(e.clientX - lpStart.x) + Math.abs(e.clientY - lpStart.y) > 10) lpCancel(); }, true);
+window.addEventListener("pointerdown", function(){ swallowUntil = 0; }, true);
+document.addEventListener("click", function(e){ if(Date.now() < swallowUntil){ e.preventDefault(); e.stopPropagation(); swallowUntil = 0; } }, true);
+function longPress(node, t){
+  node.addEventListener("pointerdown", function(e){
+    if(e.button || e.target.closest("button")) return;
+    lpCancel(); lpFired = false; lpStart = { x: e.clientX, y: e.clientY };
+    lpEl = node; node.classList.add("holding");
+    lpTimer = setTimeout(function(){ lpFired = true; lpCancel(); openEdit(t); }, 430);
+  });
+  node.addEventListener("contextmenu", function(e){ e.preventDefault(); lpCancel(); if(!editing) openEdit(t); });
+}
+
+/* ---------- листы снизу ---------- */
+var SHEETS = ["ideaForm", "editForm", "sphForm"], hideTimer = null, editing = null, archMode = false;
+function openSheet(id){
+  clearTimeout(hideTimer); hideTimer = null;
+  SHEETS.forEach(function(s){ $(s).classList.remove("closing"); $(s).hidden = s !== id; });
+  $("scrim").classList.remove("closing"); $("scrim").hidden = false; $(id).scrollTop = 0;
+}
+function closeSheet(){
+  var cur = SHEETS.filter(function(s){ return !$(s).hidden; })[0];
+  editing = null;
+  if(!cur || hideTimer) return;
+  if(document.activeElement) document.activeElement.blur();
+  $(cur).classList.add("closing"); $("scrim").classList.add("closing");
+  hideTimer = setTimeout(function(){ hideTimer = null; $(cur).hidden = true; $(cur).classList.remove("closing"); $("scrim").hidden = true; $("scrim").classList.remove("closing"); }, 260);
+}
+function setOptions(sel, list, cur){
+  sel.replaceChildren.apply(sel, list.map(function(p){ var o = el("option", "", p[1]); o.value = p[0]; return o; }));
+  sel.value = cur; if(sel.selectedIndex < 0) sel.selectedIndex = 0;
+}
+function lvlOptions(){ return [["", "LVL"]].concat([1, 2, 3, 4].map(function(n){ return [String(n), n + " · " + LAD[n]]; })); }
+function sphereOptions(empty){ return [["", empty]].concat(S.spheres.map(function(s){ return [s.id, s.name]; })); }
+function fillDirs(p, sphereId, cur){
+  var list = sphereDef(sphereOf(sphereId)).dirs.slice();
+  S.tasks.forEach(function(t){ if(t.dir && t.sphere === sphereId && list.indexOf(t.dir) === -1) list.push(t.dir); });
+  if(cur && list.indexOf(cur) === -1) list.push(cur);
+  setOptions($(p + "DirSel"), [["", "Направление"]].concat(list.map(function(d){ return [d, d]; }), [["__new", "Своё…"]]), cur || "");
+  $(p + "Dir").value = ""; $(p + "Dir").hidden = true;
+}
+function dirValue(p){ var v = $(p + "DirSel").value; return v === "__new" ? $(p + "Dir").value.trim() : v; }
+function setDate(input, v){ input.value = v || ""; input.parentNode.querySelector(".dv").textContent = dateWords(input.value); }
+function bindDate(input, fn){
+  var show = function(){ input.parentNode.querySelector(".dv").textContent = dateWords(okIso(input.value)); if(fn) fn(okIso(input.value)); };
+  input.addEventListener("change", show); input.addEventListener("input", show);
+  input.addEventListener("click", function(){ try{ input.showPicker(); }catch(e){} });
+}
+["idea", "ed"].forEach(function(p){
+  $(p + "DirSel").addEventListener("change", function(){ var own = $(p + "DirSel").value === "__new"; $(p + "Dir").hidden = !own; if(own) $(p + "Dir").focus(); });
+  $(p + "Sphere").addEventListener("change", function(){ fillDirs(p, $(p + "Sphere").value, ""); });
+  bindDate($(p + "Date"));
+});
+
+/* новая задача и «уже сделано» */
+function openIdea(arch){
+  archMode = !!arch;
+  $("ideaTitle").textContent = arch ? "Уже сделано" : "Новая задача";
+  $("ideaHint").textContent = arch ? "Сразу уйдёт в архив. Дата: когда это было" : "Без сферы попадёт в «Идеи»";
+  $("ideaBtn").textContent = arch ? "В архив" : "Добавить";
+  $("ideaText").placeholder = arch ? "Что сделано" : "Что нужно сделать";
+  $("ideaText").value = ""; $("ideaErr").textContent = "";
+  setOptions($("ideaSphere"), sphereOptions(arch ? "Без сферы" : "Без сферы (в Идеи)"), "");
+  setOptions($("ideaLvl"), lvlOptions(), ""); setOptions($("ideaRep"), REP_OPTS, ""); $("ideaRep").hidden = !!arch;
+  fillDirs("idea", "", "");
+  setDate($("ideaDate"), arch ? today : addDays(today, 1));
+  openSheet("ideaForm");
+  setTimeout(function(){ $("ideaText").focus(); }, 60);
+}
+$("ideaForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var title = $("ideaText").value.trim(), sid = $("ideaSphere").value, due = okIso($("ideaDate").value), lvl = +$("ideaLvl").value || 0, dir = dirValue("idea"), rep = $("ideaRep").value;
+  if(!title){ $("ideaErr").textContent = archMode ? "Напиши, что сделано." : "Напиши, что нужно сделать."; $("ideaText").focus(); return; }
+  if(!due){ $("ideaErr").textContent = "Поставь день."; return; }
+  if(archMode){
+    var s = sphereOf(sid);
+    S.archive.push({ id: uid(), title: title, sphere: s ? s.name : "", dir: dir, lvl: lvl, due: due, step: "", day: due > today ? today : due, repeat: "" });
+    save(); closeSheet(); render(); toast("Записано в архив"); return;
+  }
+  var t = { id: uid(), title: title, sphere: sid, dir: dir, lvl: lvl, due: sid ? due : "", step: "", repeat: sid ? rep : "", mday: 0, created: Date.now(), doneOn: "" };
+  settle(t); S.tasks.push(t); save(); closeSheet(); render();
+  toast(!sid ? "Записано в «Идеи»" : (shown.indexOf(t) !== -1 && view === "" ? "Записано, уже в плане" : "Записано на " + (t.due === today ? "сегодня" : t.due === addDays(today, 1) ? "завтра" : short(t.due))));
+});
+/* Дата повтора: «по будням» не встаёт на выходной, «каждый месяц» помнит своё число. */
+function settle(t){
+  if(t.repeat === "weekdays" && t.due) t.due = skipWeekend(t.due);
+  t.mday = t.repeat === "monthly" && t.due ? fromIso(t.due).getDate() : 0;
+}
+
+/* карточка */
+function openEdit(t){
+  editing = t; S.seen.card = 1; save(); $("tip").hidden = true;
+  var s = sphereOf(t.sphere);
+  $("edSheet").textContent = (s ? s.name : "Идеи") + (t.repeat ? " · " + REP[t.repeat] : "");
+  $("edTitle").value = t.title; $("edStep").value = t.step; $("edErr").textContent = "";
+  setOptions($("edSphere"), sphereOptions("Без сферы (в Идеи)"), t.sphere);
+  fillDirs("ed", t.sphere, t.dir);
+  setOptions($("edLvl"), lvlOptions(), t.lvl ? String(t.lvl) : ""); setOptions($("edRep"), REP_OPTS, t.repeat);
+  setDate($("edDate"), t.due); armed($("edDel"), false);
+  if(document.activeElement) document.activeElement.blur();
+  openSheet("editForm");
+}
+function shiftDate(kind){
+  var d = addDays(today, 1);
+  if(kind === "today") d = today;
+  if(kind === "monday") while(dow(d) !== 1) d = addDays(d, 1);
+  if(kind === "week"){ var b = okIso($("edDate").value); d = addDays(b && b > today ? b : today, 7); }
+  setDate($("edDate"), d);
+}
+$("editForm").querySelectorAll("[data-shift]").forEach(function(b){ b.addEventListener("click", function(){ shiftDate(b.getAttribute("data-shift")); }); });
+$("editForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var t = editing; if(!t) return;
+  var title = $("edTitle").value.replace(/\s*\n\s*/g, " ").trim(), sid = $("edSphere").value, due = okIso($("edDate").value);
+  if(!title){ $("edErr").textContent = "Название не может быть пустым."; return; }
+  if(sid && !due){ $("edErr").textContent = "Поставь день."; return; }
+  if(due !== t.due) unpin(t);
+  t.title = title; t.sphere = sid; t.dir = dirValue("ed"); t.due = due; t.step = $("edStep").value.trim(); t.lvl = +$("edLvl").value || 0; t.repeat = $("edRep").value;
+  settle(t); save(); closeSheet(); render(); toast("Сохранено");
+});
+/* Опасная кнопка срабатывает со второго нажатия. */
+function armed(b, on, text){ if(!b.dataset.t) b.dataset.t = b.textContent; b.dataset.on = on ? "1" : ""; b.textContent = on ? text : b.dataset.t; }
+function twice(b, text, fn){ b.addEventListener("click", function(){ if(b.dataset.on){ armed(b, false); fn(); } else armed(b, true, text); }); }
+twice($("edDel"), "Точно удалить? Нажми ещё раз", function(){
+  var t = editing; if(!t) return;
+  S.tasks = S.tasks.filter(function(x){ return x !== t; }); save(); closeSheet(); render(); toast("Удалено");
+});
+$("fab").addEventListener("click", function(){ openIdea(false); });
+$("fab2").addEventListener("click", function(){ openIdea(true); });
+function dismiss(){ var sph = !$("sphForm").hidden; closeSheet(); if(sph) render(); }
+["ideaCancel", "edCancel", "scrim"].forEach(function(id){ $(id).addEventListener("click", dismiss); });
+document.addEventListener("keydown", function(e){ if(e.key === "Escape") dismiss(); });
+
+/* ---------- сферы ---------- */
+function renderSpheres(){
+  var box = $("sphBox"); box.replaceChildren();
+  S.spheres.forEach(function(s, i){
+    var r = el("div", "sph"), inp = el("input"); inp.type = "text"; inp.maxLength = 40; inp.value = s.name; inp.setAttribute("aria-label", "Название сферы");
+    inp.addEventListener("change", function(){ var v = inp.value.trim(); if(v && !S.spheres.some(function(x){ return x !== s && x.name.toLowerCase() === v.toLowerCase(); })){ s.name = v; save(); } else inp.value = s.name; });
+    var up = btn("", "↑", function(){ S.spheres.splice(i, 1); S.spheres.splice(i - 1, 0, s); save(); renderSpheres(); }); up.disabled = i === 0; up.setAttribute("aria-label", "Поднять " + s.name);
+    var n = S.tasks.filter(function(t){ return t.sphere === s.id; }).length;
+    var del = btn("danger", "✕"); del.setAttribute("aria-label", "Убрать сферу " + s.name);
+    twice(del, n ? "Дела в «Идеи»?" : "Убрать?", function(){ S.tasks.forEach(function(t){ if(t.sphere === s.id) t.sphere = ""; }); S.spheres = S.spheres.filter(function(x){ return x !== s; }); save(); renderSpheres(); });
+    r.appendChild(up); r.appendChild(inp); r.appendChild(del); box.appendChild(r);
+  });
+}
+function addSphere(){
+  var v = $("sphNew").value.trim(); if(!v) return;
+  if(S.spheres.some(function(x){ return x.name.toLowerCase() === v.toLowerCase(); })){ toast("Такая сфера уже есть"); return; }
+  S.spheres.push({ id: uid(), name: v, kind: "" }); $("sphNew").value = ""; save(); renderSpheres();
+}
+$("sphBtn").addEventListener("click", function(){ renderSpheres(); openSheet("sphForm"); });
+$("sphAdd").addEventListener("click", addSphere);
+$("sphForm").addEventListener("submit", function(ev){ ev.preventDefault(); addSphere(); closeSheet(); render(); });
+
+/* ---------- все задачи, архив, справка ---------- */
 function renderAll(){
   var box = $("allBox"); box.replaceChildren();
-  if(!S.tasks.length){ var e = document.createElement("div"); e.className = "card empty"; e.textContent = "Пока пусто. Нажми «+»."; box.appendChild(e); return; }
-  var inPlan = new Set(S.day.plan);
-  var sorted = S.tasks.slice().sort(byDue);
-  var groups = {}, order = [];
-  sorted.forEach(function(t){
-    var k = t.due || "none";
-    if(!groups[k]){ groups[k] = []; order.push(k); }
-    groups[k].push(t);
-  });
-  order.forEach(function(k){
-    var s = document.createElement("div"); s.className = "sec";
-    s.textContent = k === "none" ? "Без срока" : (cap(weekday(k, "short")) + ", " + longDate(k));
-    var ul = document.createElement("ul"); ul.className = "list";
-    groups[k].forEach(function(t){ ul.appendChild(rowFor(t, { inPlan: false, tag: inPlan.has(t.id) ? "в плане" : "" })); });
-    box.appendChild(s); box.appendChild(ul);
-  });
+  function group(name, note, items){
+    var h = el("div", "sec-label", name); h.appendChild(el("small", "", items.length ? String(items.length) : "пусто")); box.appendChild(h);
+    if(items.length){
+      var ul = el("ul", "list");
+      items.sort(cmp).forEach(function(t){
+        var li = el("li", "row" + (isDone(t) ? " done" : "")), line = el("div", "line");
+        var b = btn("box", "", function(ev){ ev.stopPropagation(); toggle(t, !isDone(t)); }); b.innerHTML = CHECK_SVG; b.setAttribute("aria-label", (isDone(t) ? "Снять отметку: " : "Сделано: ") + t.title);
+        line.appendChild(b); line.appendChild(bodyOf(t, true));
+        line.addEventListener("click", function(){ openEdit(t); });
+        li.appendChild(line); ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+    if(note) box.appendChild(el("div", "note", note));
+  }
+  S.spheres.forEach(function(s){ group(s.name, "", S.tasks.filter(function(t){ return t.sphere === s.id; })); });
+  var ideas = S.tasks.filter(function(t){ return !t.sphere; });
+  group("Идеи", "В план идеи не попадают. Дай идее сферу и день, и она станет делом.", ideas);
 }
-
-/* ---------- отрисовка: Архив ---------- */
 function renderArch(){
   var box = $("archBox"); box.replaceChildren();
-  if(!S.archive.length){ var e = document.createElement("div"); e.className = "card empty"; e.textContent = "Здесь появится всё, что ты сделал, когда закроешь первый день."; box.appendChild(e); return; }
-  var byDay = {}, order = [];
-  S.archive.forEach(function(a){ if(!byDay[a.day]){ byDay[a.day] = []; order.push(a.day); } byDay[a.day].push(a); });
-  var mins = {}; S.days.forEach(function(d){ if(!(d.date in mins)) mins[d.date] = d.minutes; });
-  order.slice(0, 60).forEach(function(k){
-    var s = document.createElement("div"); s.className = "sec"; s.textContent = cap(weekday(k, "short")) + ", " + longDate(k);
-    var sm = document.createElement("small"); sm.textContent = byDay[k].length + " шт." + (mins[k] ? " · " + fmtMin(mins[k]) : ""); s.appendChild(sm);
-    var ul = document.createElement("ul"); ul.className = "list";
-    byDay[k].forEach(function(a){
-      var li = document.createElement("li"); li.className = "row done";
-      var body = document.createElement("div"); body.className = "body"; body.style.cursor = "default";
-      var ti = document.createElement("div"); ti.className = "title"; ti.textContent = a.title; body.appendChild(ti);
-      var meta = document.createElement("div"); meta.className = "meta";
-      if(a.project){ var p = document.createElement("span"); p.className = "proj"; p.textContent = a.project; meta.appendChild(p); }
-      if(a.post){ var po = document.createElement("span"); po.textContent = "публикация"; meta.appendChild(po); }
-      if(a.repeat){ var r = document.createElement("span"); r.textContent = "повторяется"; meta.appendChild(r); }
-      body.appendChild(meta); li.appendChild(body); ul.appendChild(li);
+  var list = S.tasks.filter(isDone).map(function(t){ var s = sphereOf(t.sphere); return { title: t.title, sphere: s ? s.name : "", dir: t.dir, day: today, repeat: t.repeat, today: true }; }).concat(S.archive.slice().reverse());
+  if(!list.length){ box.appendChild(el("div", "empty", "Здесь появится всё сделанное.")); box.firstChild.style.marginTop = "18px"; return; }
+  var by = {}; list.forEach(function(a){ (by[a.day] = by[a.day] || []).push(a); });
+  Object.keys(by).sort().reverse().slice(0, 90).forEach(function(k){
+    var h = el("div", "sec-label", k === today ? "Сегодня" : cap(wdShort(k)) + ", " + longDate(k)); h.appendChild(el("small", "", String(by[k].length))); box.appendChild(h);
+    var ul = el("ul", "list");
+    by[k].forEach(function(a){
+      var li = el("li", "row done"), line = el("div", "line"); line.style.cursor = "default";
+      var body = el("div", "body"); body.appendChild(el("div", "title", a.title));
+      var meta = el("div", "meta"), tag = [a.sphere, a.dir].filter(Boolean).join(" · ");
+      if(tag) meta.appendChild(el("span", "tag", tag));
+      if(a.repeat) meta.appendChild(el("span", "", REP[a.repeat]));
+      if(meta.childNodes.length) body.appendChild(meta);
+      line.appendChild(body);
+      if(!a.today && !a.repeat) line.appendChild(btn("remind", "Вернуть", function(){
+        var s = S.spheres.filter(function(x){ return x.name === a.sphere; })[0];
+        S.archive = S.archive.filter(function(x){ return x !== a; });
+        S.tasks.push({ id: uid(), title: a.title, sphere: s ? s.id : "", dir: a.dir || "", lvl: a.lvl || 0, due: s ? today : "", step: a.step || "", repeat: "", mday: 0, created: Date.now(), doneOn: "" });
+        save(); render(); toast(s ? "Вернулось в план на сегодня" : "Вернулось в «Идеи»");
+      }));
+      li.appendChild(line); ul.appendChild(li);
     });
-    box.appendChild(s); box.appendChild(ul);
+    box.appendChild(ul);
+  });
+}
+function legend(){
+  var ul = el("ul", "legend");
+  [1, 2, 3, 4].forEach(function(n){ var li = el("li"); li.appendChild(el("span", "lad", n)); var d = el("div"); d.appendChild(el("b", "", LAD[n])); d.appendChild(el("span", "d", LAD_WHY[n])); li.appendChild(d); ul.appendChild(li); });
+  return ul;
+}
+function renderHelp(){
+  var box = $("helpBox"); if(box.childNodes.length) return;
+  HELP.forEach(function(h, i){
+    var d = el("details", "card"); if(!i) d.open = true;
+    d.appendChild(el("summary", "", h[0]));
+    var inn = el("div", "in");
+    h[1].forEach(function(p){
+      if(p === "@legend") inn.appendChild(legend());
+      else if(p === "@rules"){ var ul = el("ul", "how"); RULES.forEach(function(r){ var li = el("li"); li.appendChild(el("b", "", r[0])); li.appendChild(el("div", "note", r[1])).style.margin = "2px 0 0"; ul.appendChild(li); }); inn.appendChild(ul); }
+      else inn.appendChild(el("p", "", p));
+    });
+    d.appendChild(inn); box.appendChild(d);
   });
 }
 
-function renderRules(){
-  var ul = $("rulesList"); ul.replaceChildren();
-  RULES.forEach(function(r){
-    var li = document.createElement("li");
-    var b = document.createElement("b"); b.textContent = r[0];
-    var s = document.createElement("span"); s.textContent = r[1];
-    li.appendChild(b); li.appendChild(s); ul.appendChild(li);
-  });
-  $("minH").value = S.settings.minHours;
+/* ---------- знакомство ----------
+   Шаги: приветствие, кто ты, зачем, сферы, выгрузка дел, LVL, дедлайны, готово.
+   Черновик лежит в S.ob, поэтому закрытая посреди знакомства страница ничего не теряет. */
+var OB_LAST = 7;
+function startOb(again){
+  S.ob = {
+    step: again ? 1 : 0, again: !!again, name: S.profile.name, who: S.profile.who.slice(), why: S.profile.why.slice(), lastWhy: "",
+    spheres: S.spheres.map(function(s){ return { name: s.name, kind: s.kind, id: s.id }; }), picked: again, dump: {}, items: {}
+  };
+  save(); go("");
 }
-
-var view = "vToday";
-function render(){
-  ensureDay();
-  if(view === "vToday") renderToday();
-  if(view === "vAll") renderAll();
-  if(view === "vArch") renderArch();
-  if(view === "vRules") renderRules();
-}
-function show(v){
-  view = v;
-  ["vToday", "vAll", "vArch", "vRules"].forEach(function(x){ $(x).hidden = x !== v; });
-  document.querySelectorAll(".tabs button").forEach(function(b){ if(b.dataset.v === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-  window.scrollTo(0, 0);
-  render();
-}
-
-/* ---------- форма ---------- */
-var editing = null;
-function projects(){
-  var set = {}; S.tasks.forEach(function(t){ if(t.project) set[t.project] = 1; });
-  S.archive.slice(0, 200).forEach(function(a){ if(a.project) set[a.project] = 1; });
-  return Object.keys(set).sort();
-}
-function openForm(t){
-  editing = t || null;
-  $("fTitle").textContent = t ? "Задача" : "Новая задача";
-  var dayOpen = S.day && S.day.plan.length && S.day.plan.some(function(id){ return !S.day.done[id]; });
-  $("fHint").textContent = t ? "" : (dayOpen ? "Запишу в список. В сегодняшний план она не попадёт: сначала закрой день." : "");
-  $("fHint").hidden = !$("fHint").textContent;
-  $("fName").value = t ? t.title : "";
-  $("fNote").value = t ? (t.note || "") : "";
-  $("fProj").value = t ? (t.project || "") : "";
-  $("fDue").value = t ? (t.due || "") : addDays(todayIso(), 1);
-  $("fRep").value = t ? (t.repeat || "") : "";
-  $("fPost").checked = t ? !!t.post : false;
-  $("fSave").textContent = t ? "Сохранить" : "Добавить";
-  $("fExtra").hidden = !t;
-  var dl = $("projList"); dl.replaceChildren();
-  projects().forEach(function(p){ var o = document.createElement("option"); o.value = p; dl.appendChild(o); });
-  $("form").hidden = false; $("scrim").hidden = false;
-  if(!t) setTimeout(function(){ $("fName").focus(); }, 60);
-}
-function closeForm(){ $("form").hidden = true; $("scrim").hidden = true; editing = null; }
-$("form").addEventListener("submit", function(e){
-  e.preventDefault();
-  var title = $("fName").value.trim(); if(!title) return;
-  var data = { title: title, note: $("fNote").value.trim(), project: $("fProj").value.trim(), due: $("fDue").value || "", repeat: $("fRep").value, post: $("fPost").checked };
-  if(data.repeat && !data.due) data.due = todayIso();
-  if(editing){ Object.assign(editing, data); toast("Сохранено"); }
-  else {
-    data.id = uid(); data.created = Date.now(); S.tasks.push(data);
-    var dayOpen = S.day.plan.length > 0;
-    toast(dayOpen ? "Записал. В план попадёт, когда закроешь этот день." : "Записал");
+var STEMS = ["воскресень", "понедельник", "вторник", "сред", "четверг", "пятниц", "суббот"];
+var MONTHS = ["январ", "феврал", "март", "апрел", "ма", "июн", "июл", "август", "сентябр", "октябр", "ноябр", "декабр"];
+var WD = "(воскресень|понедельник|вторник|сред|четверг|пятниц|суббот)[а-яё]*";
+function nextDow(n, sameOk){ var d = today; if(!sameOk) d = addDays(d, 1); while(dow(d) !== n) d = addDays(d, 1); return d; }
+function safeDate(y, m, d){ var x = new Date(y, m, d); return x.getMonth() === m && x.getDate() === d ? iso(x) : ""; }
+function soonest(m, d){ var y = fromIso(today).getFullYear(), v = safeDate(y, m, d); return v && v < today ? safeDate(y + 1, m, d) : v; }
+/* Понимает срок в конце строки: «завтра», «в пятницу», «до 15.01», «15 января», «каждый день», «по будням», «каждый вторник». */
+function parseWhen(line){
+  var title = line.trim(), out = { title: title, due: "", repeat: "" };
+  function tail(re, fn){
+    var m = new RegExp("(^|[\\s,(])" + re + "[.!)\\s]*$", "i").exec(title);
+    if(!m) return false;
+    var left = title.slice(0, m.index).replace(/[\s,;:(–—-]+$/, "");
+    if(!left) return false;
+    if(fn(m) === false) return false;
+    out.title = left; return true;
   }
-  save(); closeForm(); render();
-});
-$("fCancel").addEventListener("click", closeForm);
-$("scrim").addEventListener("click", closeForm);
-document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !$("form").hidden) closeForm(); });
-$("fMove").addEventListener("click", function(){
-  if(!editing) return;
-  var t = editing;
-  /* перенос убирает задачу из текущего плана; замену в план не добираем — день не пополняется */
-  t.due = addDays(maxIso(S.day.date, todayIso()), 1);
-  S.day.plan = S.day.plan.filter(function(id){ return id !== t.id; });
-  delete S.day.done[t.id];
-  save(); closeForm(); render(); toast("Перенёс на " + short(t.due));
-});
-$("fDel").addEventListener("click", function(){
-  if(!editing) return;
-  if(!confirm("Удалить задачу «" + editing.title + "»?")) return;
-  var id = editing.id;
-  S.tasks = S.tasks.filter(function(t){ return t.id !== id; });
-  S.day.plan = S.day.plan.filter(function(x){ return x !== id; });
-  delete S.day.done[id];
-  save(); closeForm(); render(); toast("Удалено");
+  var idx = function(stem){ return STEMS.indexOf(String(stem).toLowerCase()); };
+  tail("(?:каждый день|ежедневно|каждое утро|каждый вечер)", function(){ out.repeat = "daily"; out.due = today; }) ||
+  tail("(?:по будням|каждый будний день)", function(){ out.repeat = "weekdays"; out.due = skipWeekend(today); }) ||
+  tail("(?:кажд[а-яё]+|по)\\s+" + WD, function(m){ out.repeat = "weekly"; out.due = nextDow(idx(m[2]), true); }) ||
+  tail("(?:каждую неделю|раз в неделю|еженедельно)", function(){ out.repeat = "weekly"; }) ||
+  tail("(?:каждый месяц|раз в месяц|ежемесячно)", function(){ out.repeat = "monthly"; }) ||
+  tail("(?:до |к |на )?послезавтра", function(){ out.due = addDays(today, 2); }) ||
+  tail("(?:до |к |на )?завтра", function(){ out.due = addDays(today, 1); }) ||
+  tail("(?:до |к |на )?сегодня", function(){ out.due = today; }) ||
+  tail("(?:в |во |до |к |на )" + WD, function(m){ out.due = nextDow(idx(m[2]), false); }) ||
+  tail("(?:до |к |на )?(\\d{1,2})[./](\\d{1,2})(?:[./]\\d{2,4})?", function(m){ var v = soonest(+m[3] - 1, +m[2]); if(!v) return false; out.due = v; }) ||
+  tail("(?:до |к |на )?(\\d{1,2})\\s+(январ|феврал|март|апрел|ма|июн|июл|август|сентябр|октябр|ноябр|декабр)[а-яё]+", function(m){ var v = soonest(MONTHS.indexOf(m[3].toLowerCase()), +m[2]); if(!v) return false; out.due = v; });
+  return out;
+}
+function obItems(){
+  var o = S.ob, list = [];
+  o.spheres.forEach(function(s, si){
+    var seen = {};
+    String(o.dump[s.name] || "").split("\n").forEach(function(line){
+      line = line.replace(/^\s*(?:[•*\-–—]+|\d+[.)])\s+/, "").trim();
+      if(!line || seen[line]) return; seen[line] = 1;
+      var key = s.name + "|" + line, it = o.items[key];
+      if(!it){ var p = parseWhen(line); it = o.items[key] = { title: cap(p.title).slice(0, 200), lvl: 3, due: p.due, repeat: p.repeat, auto: !p.due }; }
+      list.push({ it: it, s: s, si: si, order: list.length });
+    });
+  });
+  return list;
+}
+/* Раскладка по дням: важное раньше, не больше пяти дел в день, рабочее не ставится на выходные. */
+function spread(list){
+  var load = {};
+  list.forEach(function(x){ if(!x.it.auto){ load[x.it.due] = (load[x.it.due] || 0) + 1; } });
+  list.filter(function(x){ return x.it.auto; }).sort(function(a, b){ return a.it.lvl - b.it.lvl || a.si - b.si || a.order - b.order; }).forEach(function(x){
+    var d = today, def = sphereDef(x.s);
+    while((load[d] || 0) >= MIN_TASKS || (def.work && isWeekend(d))) d = addDays(d, 1);
+    x.it.due = d; load[d] = (load[d] || 0) + 1;
+  });
+}
+function finishOb(){
+  today = iso(now());
+  var o = S.ob, list = obItems();
+  S.profile = { name: o.name.trim(), who: o.who, why: o.why };
+  var next = o.spheres.map(function(s){
+    var old = S.spheres.filter(function(x){ return x.id === s.id || x.name.toLowerCase() === s.name.toLowerCase(); })[0];
+    return old || { id: uid(), name: s.name, kind: s.kind };
+  });
+  S.spheres.forEach(function(x){ if(next.indexOf(x) === -1 && S.tasks.some(function(t){ return t.sphere === x.id; })) next.push(x); });
+  S.spheres = next;
+  var base = Date.now();
+  list.forEach(function(x, i){
+    var s = S.spheres.filter(function(y){ return y.name.toLowerCase() === x.s.name.toLowerCase(); })[0];
+    var t = { id: uid(), title: x.it.title, sphere: s ? s.id : "", dir: "", lvl: x.it.lvl, due: x.it.due || today, step: "", repeat: x.it.repeat, mday: 0, created: base + i, doneOn: "" };
+    settle(t); S.tasks.push(t);
+  });
+  if(!S.startedAt) S.startedAt = today;
+  S.onboarded = true; S.ob = null; save(); render(); window.scrollTo(0, 0);
+}
+function skipOb(){
+  today = iso(now());
+  if(!S.spheres.length) S.spheres = ["Работа", "Дом", "Личное"].map(function(n){ return { id: uid(), name: n, kind: n }; });
+  if(!S.startedAt) S.startedAt = today;
+  S.onboarded = true; S.ob = null; save(); render();
+}
+function isPhoneSafari(){ return /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone && !(window.matchMedia && matchMedia("(display-mode: standalone)").matches); }
+function say(text, state){ var d = el("div", "say"), c = el("span", "shef"); c.innerHTML = catSVG(state || "awake"); d.appendChild(c); d.appendChild(el("span", "", text)); return d; }
+
+function renderOb(){
+  var o = S.ob, root = $("vOb"), body = el("div", "obbody"), nav = el("div", "obnav");
+  root.replaceChildren();
+  function step(n){ o.step = n; save(); renderOb(); window.scrollTo(0, 0); }
+  function head(title, lead){
+    var b = el("div", "obbar"), i = el("i"); i.style.width = Math.round(o.step / (OB_LAST - 1) * 100) + "%"; b.appendChild(i); root.appendChild(b);
+    body.appendChild(el("div", "kicker", "Знакомство · " + o.step + " из " + (OB_LAST - 1)));
+    body.appendChild(el("h1", "", title)); if(lead) body.appendChild(el("p", "lead", lead));
+  }
+  function navs(nextText, can, next){
+    nav.appendChild(btn("ghost", "Назад", function(){ if(o.step === 1 && o.again){ S.ob = null; save(); render(); } else step(o.step - 1); }));
+    var n = btn("solid", nextText, next); n.disabled = !can; nav.appendChild(n); return n;
+  }
+  function chips(list, isOn, flip){
+    var w = el("div", "chips");
+    list.forEach(function(x){ var on = isOn(x[0]), b = btn("chipb", x[1], function(){ flip(x[0]); save(); renderOb(); }); b.setAttribute("aria-pressed", on ? "true" : "false"); w.appendChild(b); });
+    return w;
+  }
+  function flipIn(arr, v){ var i = arr.indexOf(v); if(i === -1) arr.push(v); else arr.splice(i, 1); return i === -1; }
+
+  if(o.step === 0){
+    var h = el("div", "hero"), c = el("span", "cat"); c.innerHTML = catSVG("happy"); h.appendChild(c);
+    h.appendChild(el("h1", "", "Привет, это Планчик"));
+    h.appendChild(el("p", "lead", "А я Шэф. Сейчас познакомимся, разложим твои дела по полкам, и я соберу тебе первый день."));
+    body.appendChild(h);
+    if(isPhoneSafari()){
+      var w = el("div", "card"); w.appendChild(el("p", "", "Сначала поставь Планчик на экран «Домой»: кнопка «Поделиться», потом «На экран Домой». И знакомься уже оттуда, чтобы дела остались в приложении, а не в Safari.")); body.appendChild(w);
+    }
+    var a = el("div", "acts"); a.style.justifyContent = "center"; a.style.marginTop = "8px";
+    a.appendChild(btn("link", "У меня есть копия", function(){ $("impFile").click(); }));
+    a.appendChild(btn("link", "Без знакомства", skipOb)); body.appendChild(a);
+    nav.appendChild(btn("solid", "Давай знакомиться", function(){ step(1); }));
+  }
+
+  if(o.step === 1){
+    head("Как тебя зовут и чем занимаешься?", "Можно выбрать несколько.");
+    var nm = el("input"); nm.type = "text"; nm.maxLength = 40; nm.placeholder = "Имя"; nm.value = o.name; nm.setAttribute("aria-label", "Имя"); nm.autocomplete = "off";
+    nm.addEventListener("input", function(){ o.name = nm.value; save(); });
+    nm.style.marginBottom = "16px"; body.appendChild(nm);
+    body.appendChild(chips(WHO, function(k){ return o.who.indexOf(k) !== -1; }, function(k){ flipIn(o.who, k); }));
+    navs("Дальше", o.who.length > 0, function(){ step(2); });
+  }
+
+  if(o.step === 2){
+    head("Зачем тебе Планчик?", "Выбери то, что узнаёшь. Отвечу на каждое.");
+    body.appendChild(chips(WHY, function(k){ return o.why.indexOf(k) !== -1; }, function(k){ o.lastWhy = flipIn(o.why, k) ? k : o.why[o.why.length - 1] || ""; }));
+    var hit = WHY.filter(function(x){ return x[0] === o.lastWhy; })[0];
+    if(hit) body.appendChild(say(hit[2]));
+    navs("Дальше", o.why.length > 0, function(){
+      /* первый заход на сферы: предлагаем по ответу «чем занимаешься» */
+      if(!o.picked){
+        o.picked = true;
+        o.who.forEach(function(w){ (WHO_SPH[w] || []).forEach(function(n){ if(!o.spheres.some(function(s){ return s.name === n; })) o.spheres.push({ name: n, kind: n }); }); });
+        if(!o.spheres.some(function(s){ return s.name === "Личное"; })) o.spheres.push({ name: "Личное", kind: "Личное" });
+      }
+      step(3);
+    });
+  }
+
+  if(o.step === 3){
+    var hasBiz = o.who.indexOf("biz") !== -1;
+    head("Из чего состоит твоя жизнь?", "Это сферы, у каждой будет свой список дел. Первая важнее: её дела встанут выше, если в остальном всё поровну.");
+    var wrap = el("div", "chips"), names = o.spheres.map(function(s){ return s.name; });
+    function flip(name, kind){ var i = names.indexOf(name); if(i === -1) o.spheres.push({ name: name, kind: kind }); else o.spheres.splice(i, 1); save(); renderOb(); }
+    o.spheres.forEach(function(s, i){ var b = btn("chipb", "", function(){ flip(s.name); }); b.setAttribute("aria-pressed", "true"); b.appendChild(el("span", "n", i + 1)); b.appendChild(document.createTextNode(s.name)); wrap.appendChild(b); });
+    Object.keys(SPH).forEach(function(n){ if(names.indexOf(n) === -1){ var b = btn("chipb", n, function(){ flip(n, n); }); b.setAttribute("aria-pressed", "false"); wrap.appendChild(b); } });
+    body.appendChild(wrap);
+    body.appendChild(el("p", "note", "Чтобы поменять порядок, сними лишнее и нажми заново по важности."));
+    body.appendChild(el("div", "oblab", hasBiz ? "Как называются твои бизнесы? Добавь каждый отдельно" : "Чего-то не хватает? Назови по-своему"));
+    var row = el("div", "addrow"), own = el("input"); own.type = "text"; own.maxLength = 40; own.placeholder = hasBiz ? "Например, Кофейня" : "Например, Дача"; own.setAttribute("aria-label", "Своя сфера");
+    var add = function(){
+      var v = cap(own.value.trim()); if(!v) return;
+      if(names.some(function(n){ return n.toLowerCase() === v.toLowerCase(); })){ own.value = ""; return; }
+      var sp = { name: v, kind: hasBiz ? "biz" : "" };
+      /* бизнес встаёт перед личными сферами, но после уже добавленных бизнесов */
+      if(hasBiz){ var at = 0; o.spheres.forEach(function(s, i){ if(s.kind === "biz") at = i + 1; }); o.spheres.splice(at, 0, sp); } else o.spheres.push(sp);
+      save(); renderOb(); var again = $("vOb").querySelector(".addrow input"); if(again) again.focus();
+    };
+    own.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); add(); } });
+    row.appendChild(own); row.appendChild(btn("", "Добавить", add)); body.appendChild(row);
+    navs("Дальше", o.spheres.length > 0, function(){ if(own.value.trim()) add(); step(4); });
+  }
+
+  if(o.step === 4){
+    head("Выгрузи всё из головы", "Каждое дело с новой строки. Можно сразу со сроком: «завтра», «в пятницу», «до 15.01», «каждый день».");
+    var cnt = el("p", "note"), nextB;
+    var recount = function(){
+      var n = obItems().length;
+      cnt.textContent = !n ? "Хотя бы пять дел, и день соберётся." : n < MIN_TASKS ? "Уже " + n + ". Ещё " + (MIN_TASKS - n) + ", и хватит на полный день." : "Уже " + n + " " + plural(n, "дело", "дела", "дел") + ". Этого хватит, остальное можно дописать потом.";
+      if(nextB) nextB.textContent = n ? "Дальше" : "Пропустить, допишу потом";
+    };
+    o.spheres.forEach(function(s){
+      body.appendChild(el("div", "oblab", s.name));
+      var ta = el("textarea"); ta.rows = 3; ta.maxLength = 4000; ta.placeholder = sphereDef(s).eg; ta.value = o.dump[s.name] || ""; ta.setAttribute("aria-label", "Дела: " + s.name);
+      var fit = function(){ ta.style.height = "auto"; ta.style.height = Math.max(ta.scrollHeight, 84) + "px"; };
+      ta.addEventListener("input", function(){ o.dump[s.name] = ta.value; fit(); recount(); save(); });
+      body.appendChild(ta); setTimeout(fit, 0);
+    });
+    cnt.style.marginTop = "16px"; body.appendChild(cnt);
+    nextB = navs("Дальше", true, function(){ step(obItems().length ? 5 : 7); });
+    recount();
+  }
+
+  if(o.step === 5){
+    head("Что из этого важнее?", "За важность отвечает LVL, от 1 до 4. В плане единицы всегда стоят сверху.");
+    var lc = el("div", "card"); lc.appendChild(legend()); body.appendChild(lc);
+    var items5 = obItems(), warn = el("div");
+    var hint = function(){ var n = items5.filter(function(x){ return x.it.lvl === 1; }).length; warn.replaceChildren(say(n === 0 ? "Выбери хотя бы одно главное, с него начнётся день." : n <= 3 ? "Хорошо. " + (n === 1 ? "Одно главное" : "Главных " + n) + ", день будет понятный." : "Главных уже " + n + ". Оставь два или три, так легче начать.", n ? "happy" : "awake")); };
+    eachSphere(items5, function(x, r){
+      var seg = el("div", "seg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "LVL: " + x.it.title);
+      [1, 2, 3, 4].forEach(function(n){
+        var b = btn("", String(n), function(){ x.it.lvl = n; save(); [].forEach.call(seg.children, function(k, i){ k.setAttribute("aria-pressed", i + 1 === n ? "true" : "false"); }); hint(); });
+        b.setAttribute("aria-pressed", x.it.lvl === n ? "true" : "false"); b.setAttribute("aria-label", n + ", " + LAD[n] + ": " + x.it.title); b.title = LAD[n]; seg.appendChild(b);
+      });
+      r.appendChild(seg);
+    });
+    hint(); body.appendChild(warn);
+    navs("Дальше", true, function(){ step(6); });
+  }
+
+  if(o.step === 6){
+    var items6 = obItems(); spread(items6); save();
+    head("Когда за это браться?", "Дедлайн это день, когда дело окажется перед тобой. Я уже раскидал по дням, чтобы всё не свалилось на сегодня. Поправь, где не так.");
+    eachSphere(items6, function(x, r){
+      var line = el("div", "obwhen");
+      var lab = el("label", "datef"), dv = el("span", "dv"), inp = el("input"); inp.type = "date"; inp.setAttribute("aria-label", "День: " + x.it.title); lab.appendChild(dv); lab.appendChild(inp);
+      setDate(inp, x.it.due);
+      bindDate(inp, function(v){ if(v){ x.it.due = v; x.it.auto = false; save(); } });
+      var sel = el("select"); setOptions(sel, REP_OPTS, x.it.repeat); sel.setAttribute("aria-label", "Повтор: " + x.it.title);
+      sel.addEventListener("change", function(){ x.it.repeat = sel.value; x.it.auto = false; save(); });
+      line.appendChild(lab); line.appendChild(sel); r.appendChild(line);
+    });
+    body.appendChild(say("Не успеешь, ничего не сгорит. Утром я принесу это дело снова."));
+    navs("Дальше", true, function(){ step(7); });
+  }
+
+  if(o.step === 7){
+    var items = obItems(), n = items.length, td = items.filter(function(x){ return x.it.due <= today; }).length;
+    var c7 = el("div", "hero"); c7.style.paddingTop = "2vh"; var k7 = el("span", "cat"); k7.style.width = k7.style.height = "96px"; k7.innerHTML = catSVG("happy"); c7.appendChild(k7);
+    c7.appendChild(el("h1", "", (o.name.trim() ? o.name.trim() + ", всё готово" : "Всё готово")));
+    body.appendChild(c7);
+    if(n){
+      var sm = el("div", "sum");
+      [[n, plural(n, "дело", "дела", "дел")], [o.spheres.length, plural(o.spheres.length, "сфера", "сферы", "сфер")], [td, "на сегодня"]].forEach(function(p){ var d = el("div"); d.appendChild(el("b", "", p[0])); d.appendChild(document.createTextNode(p[1])); sm.appendChild(d); });
+      body.appendChild(sm);
+    }
+    var hc = el("div", "card"), ul = el("ul", "how");
+    ["Утром ждут дела на сегодня и те, что остались. Если их меньше пяти, добавлю ближайшие.", "Нажми на дело, когда оно сделано. Подержи подольше, и откроется карточка: день, LVL, подробности.", "Плюс внизу записывает новое дело. Галочка рядом записывает то, что уже сделано.", "Отметишь всё, и день закрыт. Сразу увидишь, что на завтра."].forEach(function(x){ ul.appendChild(el("li", "", x)); });
+    hc.appendChild(ul); body.appendChild(hc);
+    body.appendChild(say("Забудешь, что к чему, загляни в «Справку» под планом. Там всё это написано.", "happy"));
+    nav.appendChild(btn("ghost", "Назад", function(){ step(n ? 6 : 4); }));
+    nav.appendChild(btn("solid", "Открыть мой день", finishOb));
+  }
+
+  root.appendChild(body); root.appendChild(nav);
+  function eachSphere(list, fn){
+    o.spheres.forEach(function(s){
+      var mine = list.filter(function(x){ return x.s === s; }); if(!mine.length) return;
+      body.appendChild(el("div", "oblab", s.name));
+      var ul = el("div", "list");
+      mine.forEach(function(x){ var r = el("div", "obrow"); r.appendChild(el("div", "title", x.it.title)); fn(x, r); ul.appendChild(r); });
+      body.appendChild(ul);
+    });
+  }
+}
+
+/* ---------- экраны ---------- */
+var view = "", VIEWS = { "": "vToday", all: "vAll", archive: "vArch", help: "vHelp" };
+function go(v){ if((location.hash || "").replace("#", "") === v){ render(); window.scrollTo(0, 0); } else location.hash = v; }
+function render(){
+  var ob = !!S.ob;
+  document.body.classList.toggle("in-ob", ob);
+  $("vOb").hidden = !ob;
+  Object.keys(VIEWS).forEach(function(k){ $(VIEWS[k]).hidden = ob || k !== view; });
+  $("fab").hidden = $("fab2").hidden = ob || view === "archive" || view === "help";
+  if(ob){ renderOb(); return; }
+  if(view === "") renderToday();
+  if(view === "all"){ shown = pick(); renderAll(); }
+  if(view === "archive") renderArch();
+  if(view === "help") renderHelp();
+}
+window.addEventListener("hashchange", function(){ var v = location.hash.replace("#", ""); view = VIEWS[v] ? v : ""; closeSheet(); render(); window.scrollTo(0, 0); });
+document.querySelectorAll("[data-go]").forEach(function(b){ b.addEventListener("click", function(){ go(b.getAttribute("data-go")); }); });
+$("goAll").addEventListener("click", function(){ go("all"); });
+$("goArch").addEventListener("click", function(){ go("archive"); });
+$("goHelp").addEventListener("click", function(){ go("help"); });
+$("toggleToday").addEventListener("click", function(){ todayOpen = !todayOpen; render(); });
+$("more").addEventListener("click", function(){ var t = nextCandidate(shown); if(!t) return; pin(t); save(); render(); });
+
+/* ---------- отчёт ---------- */
+$("report").addEventListener("click", function(){
+  var d = shown.filter(isDone).map(function(t){ return t.title; }), u = shown.filter(function(t){ return !isDone(t); }).map(function(t){ return t.title; });
+  var text = "Отчёт за " + short(today) + ".\nВыполнено (" + d.length + "): " + (d.join("; ") || "ничего") + ".\nНе выполнено (" + u.length + "): " + (u.join("; ") || "всё закрыто") + ".";
+  var box = $("reportBox"), fallback = function(){ box.value = text; box.hidden = false; box.focus(); box.select(); };
+  try{ navigator.clipboard.writeText(text).then(function(){ box.hidden = true; toast("Отчёт скопирован"); }, fallback); }catch(e){ fallback(); }
 });
 
-/* ---------- кнопки ---------- */
-$("fab").addEventListener("click", function(){ openForm(null); });
-document.querySelectorAll(".tabs button").forEach(function(b){ b.addEventListener("click", function(){ show(b.dataset.v); }); });
-$("closeBtn").addEventListener("click", function(){ closeDay(); render(); toast("День закрыт. Сделанное в архиве."); window.scrollTo(0, 0); });
-$("buildBtn").addEventListener("click", function(){ openDay(maxIso(S.day.date, todayIso())); render(); });
-$("tRun").addEventListener("click", function(){
-  if(S.day.runningSince) stopTimer(); else S.day.runningSince = Date.now();
-  save(); renderTimer();
-});
-$("tPlus").addEventListener("click", function(){ stopTimerKeep(15); });
-$("tMinus").addEventListener("click", function(){ stopTimerKeep(-15); });
-function stopTimerKeep(delta){
-  var running = !!S.day.runningSince;
-  stopTimer();
-  S.day.minutes = Math.max(0, S.day.minutes + delta);
-  if(running) S.day.runningSince = Date.now();
-  save(); render();
+/* ---------- копия ---------- */
+function exportCopy(){
+  var was = S.copyAt; S.copyAt = today; save();
+  var name = "planchik-" + today + ".json", json = JSON.stringify(S, null, 1);
+  var done = function(){ render(); toast("Копия сохранена"); };
+  try{
+    var f = new File([json], name, { type: "application/json" });
+    if(window.matchMedia && matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({ files: [f] })){ navigator.share({ files: [f] }).then(done, function(){ S.copyAt = was; save(); render(); }); return; }
+  }catch(e){}
+  download(new Blob([json], { type: "application/json" }), name); done();
 }
-$("minH").addEventListener("change", function(){
-  var v = parseFloat(String($("minH").value).replace(",", "."));
-  if(!(v >= 0 && v <= 12)) v = 4;
-  S.settings.minHours = Math.round(v * 2) / 2; save(); renderRules(); toast("Минимум: " + fmtHours(S.settings.minHours));
-});
-
-function dayReport(){
-  var list = planTasks(), d = list.filter(isDone).map(function(t){ return t.title + (t.post ? " (отложка)" : ""); });
-  var u = list.filter(function(t){ return !isDone(t); }).map(function(t){ return t.title; });
-  return "Итог дня " + short(S.day.date) + ".\nСделано (" + d.length + "): " + (d.join("; ") || "ничего") + ".\nНе сделано (" + u.length + "): " + (u.join("; ") || "всё закрыто") + ".\nВремя: " + fmtMin(minutesNow()) + " при минимуме " + fmtHours(S.settings.minHours) + ".";
-}
-$("repBtn").addEventListener("click", function(){
-  var text = dayReport(), box = $("outBox");
-  var fallback = function(){ box.value = text; box.hidden = false; box.focus(); box.select(); };
-  try{ navigator.clipboard.writeText(text).then(function(){ box.hidden = true; toast("Итог скопирован"); }, fallback); }
-  catch(e){ fallback(); }
-});
-$("expBtn").addEventListener("click", function(){
-  var blob = new Blob([JSON.stringify(S, null, 1)], { type: "application/json" });
-  var a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = "planchik-" + todayIso() + ".json";
-  document.body.appendChild(a); a.click();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-  toast("Копия сохранена в загрузки");
-});
+$("expBtn").addEventListener("click", exportCopy);
 $("impBtn").addEventListener("click", function(){ $("impFile").click(); });
 $("impFile").addEventListener("change", function(){
   var f = $("impFile").files[0]; if(!f) return;
   var r = new FileReader();
   r.onload = function(){
+    $("impFile").value = "";
     try{
       var data = JSON.parse(r.result);
       if(!data || !Array.isArray(data.tasks) || !Array.isArray(data.archive)) throw 0;
-      if(!confirm("Заменить всё на этом устройстве данными из копии?")) return;
-      S = normalize(data);
-      save(); show("vToday"); toast("Копия загружена");
+      if(S.tasks.length && !confirm("Заменить дела на этом устройстве делами из копии?")) return;
+      S = normalize(data); if(!S.ob) S.onboarded = true; today = iso(now()); sweep(); save(); go(""); toast("Копия загружена");
     }catch(e){ toast("Это не похоже на копию Планчика"); }
-    $("impFile").value = "";
   };
   r.readAsText(f);
 });
-$("wipeBtn").addEventListener("click", function(){
-  if(!confirm("Стереть все задачи и архив на этом устройстве? Вернуть можно только из сохранённой копии.")) return;
-  S = fresh(); save(); show("vToday"); toast("Всё стёрто");
-});
+$("againBtn").addEventListener("click", function(){ startOb(true); });
+twice($("wipeBtn"), "Точно стереть всё?", function(){ S = fresh(); if(!DEMO){ try{ localStorage.removeItem("planchik-v1"); }catch(e){} } startOb(false); });
 
-function toast(msg){
-  var el = $("toast"); el.textContent = msg; el.classList.add("on");
-  clearTimeout(toast._t); toast._t = setTimeout(function(){ el.classList.remove("on"); }, 2400);
-}
+function toast(msg){ var t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(function(){ t.classList.remove("on"); }, 2200); }
 
-/* таймер обновляется раз в 20 секунд, и при возвращении в приложение */
-setInterval(function(){ if(view === "vToday" && S.day && S.day.runningSince) renderTimer(); }, 20000);
-document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") render(); });
-window.addEventListener("storage", function(e){ if(e.key === KEY){ load(); render(); } });
+/* ---------- установка, полночь, другая вкладка ---------- */
+var installEvent = null;
+window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); installEvent = e; $("install").hidden = false; });
+$("install").addEventListener("click", function(){ if(installEvent){ installEvent.prompt(); installEvent = null; $("install").hidden = true; } });
+function busy(){ return !!editing || SHEETS.some(function(s){ return !$(s).hidden; }); }
+function wake(){ if(!S.ob && !busy() && turnDay()) render(); }
+document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") wake(); });
+setInterval(wake, 30000);
+window.addEventListener("storage", function(e){ if(e.key === KEY && !busy()){ load(); render(); } });
 
 load();
 if(navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(function(){}); }
-show("vToday");
-if(memOnly) toast("Браузер не даёт сохранять. Открой страницу не в режиме инкогнито.");
+var h0 = location.hash.replace("#", ""); view = VIEWS[h0] ? h0 : "";
+sweep();
+if(!S.onboarded && !S.ob) startOb(false); else render();
 })();
 </script>
 </body>

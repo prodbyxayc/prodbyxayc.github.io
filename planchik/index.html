@@ -181,7 +181,8 @@ html.demo::-webkit-scrollbar{display:none}
 .addrow button{flex:none}
 .oblab{font-size:13px;font-weight:600;color:var(--muted);margin:22px 4px 8px}
 .seg{display:flex;gap:6px;margin-top:10px}
-.seg button{flex:1;padding:8px 0;background:var(--accent-soft);color:var(--accent);font-weight:600;border-radius:12px}
+.form .seg{margin-top:0}
+.seg button{flex:1;min-width:0;padding:8px 0;background:var(--accent-soft);color:var(--accent);font-weight:600;border-radius:12px}
 .seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
 .obrow{padding:14px 16px;border-bottom:.5px solid var(--line)}
 .obrow:last-child{border-bottom:0}
@@ -299,6 +300,7 @@ body.in-ob .obbody{padding-bottom:22px}
     <input id="ideaDir" class="full" type="text" maxlength="40" placeholder="Новое направление" aria-label="Новое направление" hidden>
     <select id="ideaLvl" aria-label="LVL"></select>
     <select id="ideaRep" aria-label="Повтор"></select>
+    <div class="seg full" id="ideaDays" role="group" aria-label="Дни недели" hidden></div>
     <label class="datef full"><span class="dv"></span><input id="ideaDate" type="date" aria-label="Дедлайн"></label>
     <div class="err" id="ideaErr" role="alert"></div>
     <button id="ideaCancel" type="button" class="ghost">Отмена</button>
@@ -324,6 +326,7 @@ body.in-ob .obbody{padding-bottom:22px}
     <textarea id="edStep" class="full" rows="4" maxlength="2000" aria-label="Подробности"></textarea>
     <select id="edLvl" aria-label="LVL"></select>
     <select id="edRep" aria-label="Повтор"></select>
+    <div class="seg full" id="edDays" role="group" aria-label="Дни недели" hidden></div>
     <div class="err" id="edErr" role="alert"></div>
     <button id="edCancel" type="button" class="ghost">Отмена</button>
     <button id="edSave" type="submit" class="solid">Сохранить</button>
@@ -364,8 +367,16 @@ var LAD_WHY = {
   3: "Нужно, чтобы жизнь шла своим ходом.",
   4: "Приятно сделать, но мир без него не рухнет."
 };
-var REP = { daily: "каждый день", weekdays: "по будням", weekly: "раз в неделю", monthly: "раз в месяц" };
-var REP_OPTS = [["", "Один раз"], ["daily", "Каждый день"], ["weekdays", "По будням"], ["weekly", "Раз в неделю"], ["monthly", "Раз в месяц"]];
+var REP = { daily: "каждый день", every2: "через день", weekdays: "по будням", days: "по дням недели", weekly: "раз в неделю", biweekly: "раз в 2 недели", monthly: "раз в месяц" };
+var REP_OPTS = [["", "Один раз"], ["daily", "Каждый день"], ["every2", "Через день"], ["weekdays", "По будням"], ["days", "По дням недели"], ["weekly", "Раз в неделю"], ["biweekly", "Раз в 2 недели"], ["monthly", "Раз в месяц"]];
+/* Дни недели: номер как в Date.getDay(), кнопка, полное имя, «по …». */
+var WEEK = [[1, "Пн", "Понедельник", "понедельникам"], [2, "Вт", "Вторник", "вторникам"], [3, "Ср", "Среда", "средам"], [4, "Чт", "Четверг", "четвергам"], [5, "Пт", "Пятница", "пятницам"], [6, "Сб", "Суббота", "субботам"], [0, "Вс", "Воскресенье", "воскресеньям"]];
+function okDays(x){ return Array.isArray(x) ? WEEK.map(function(w){ return w[0]; }).filter(function(n){ return x.indexOf(n) !== -1; }) : []; }
+function repText(t){
+  var d = t.repeat === "days" ? okDays(t.days) : [], w = WEEK.filter(function(x){ return d.indexOf(x[0]) !== -1; });
+  if(!w.length) return REP[t.repeat] || "";
+  return w.length < 3 ? "по " + w.map(function(x){ return x[3]; }).join(" и ") : w.map(function(x){ return x[1].toLowerCase(); }).join(", ");
+}
 /* Сферы, которые предлагает знакомство: название, направления внутри, пример дел. work: новые дела на выходные не ставятся. */
 var SPH = {
   "Работа":   { dirs: ["Проекты", "Встречи", "Текучка"], work: true, eg: "Сдать отчёт в пятницу\nОтветить на письма завтра\nПланёрка каждый понедельник" },
@@ -374,7 +385,7 @@ var SPH = {
   "Семья":    { dirs: ["Дети", "Родители", "Праздники"], eg: "Позвонить маме сегодня\nЗаписать сына к стоматологу\nКупить подарок в субботу" },
   "Личное":   { dirs: ["Быт", "Люди", "Отношения", "Досуг"], eg: "Записаться на стрижку\nЗабрать документы в четверг\nВстретиться с друзьями" },
   "Здоровье": { dirs: ["Врачи", "Режим"], eg: "Записаться к врачу\nВитамины каждый день" },
-  "Спорт":    { dirs: ["Тренировки"], eg: "Тренировка каждый вторник\nКупить кроссовки" },
+  "Спорт":    { dirs: ["Тренировки"], eg: "Тренировка по средам и субботам\nКупить кроссовки" },
   "Хобби":    { dirs: [], eg: "Дочитать книгу\nРазобрать снасти" },
   "Учёба":    { dirs: ["Занятия", "Домашка", "Экзамены"], eg: "Сдать домашку в среду\nЗаписаться на курс" },
   "Деньги":   { dirs: ["Счета", "Кредиты", "Накопления"], eg: "Платёж по кредиту каждый месяц\nПосчитать расходы" }
@@ -399,7 +410,7 @@ var HELP = [
   ["Сферы и направления", ["Сфера — это большой кусок жизни: дом, работа, спорт. Порядок важен: при одинаковых LVL и сроке выше встанет дело из той сферы, что стоит раньше.", "Направление делит сферу на части, например «Покупки» и «Ремонт» внутри «Дома». Можно не заполнять.", "Переименовать, добавить или переставить сферы: «Все задачи», кнопка «Сферы»."]],
   ["Карточка дела", ["Подержи палец на деле, а на компьютере нажми правой кнопкой. Внутри название, сфера, день, повтор, LVL и подробности.", "Отсюда же дело переносят на другой день или удаляют."]],
   ["Плюс и галочка внизу", ["Плюс записывает новое дело. Без сферы оно уйдёт в «Идеи» и в план не попадёт, пока не дашь ему сферу и день.", "Галочка записывает то, что уже сделано, сразу в архив."]],
-  ["Повторы и напоминания", ["Повторяющееся дело после отметки само встаёт на следующий раз: каждый день, по будням, раз в неделю или раз в месяц.", "Начни название со времени, например «14:00 стрижка», и появится кнопка «Напомнить». Она отдаст файл для календаря с сигналом за 15 минут."]],
+  ["Повторы и напоминания", ["Повторяющееся дело после отметки само встаёт на следующий раз: каждый день, через день, по будням, по выбранным дням недели, раз в неделю, раз в 2 недели или раз в месяц. «Через день» считается от последней отметки. Пропуск не страшен: дело просто подождёт тебя сегодня.", "Начни название со времени, например «14:00 стрижка», и появится кнопка «Напомнить». Она отдаст файл для календаря с сигналом за 15 минут."]],
   ["Правила Планчика", ["@rules"]],
   ["Кто такой Шэф", ["Шотландский элегантный фраер. Спит, пока нет галочек, просыпается от первой и доволен, когда сделано всё.", "За несделанное не ругает никогда."]],
   ["Как поставить на телефон", ["Айфон: открой Планчик в Safari, нажми «Поделиться», потом «На экран Домой». Андроид: меню браузера, «Установить приложение».", "Дела в браузере и на экране «Домой» хранятся отдельно. Поэтому лучше поставить сразу, а если дела уже записаны, перенеси их копией."]]
@@ -481,10 +492,10 @@ function normalize(x){
   var ids = new Set(f.spheres.map(function(s){ return s.id; }));
   f.tasks = arr(x.tasks).filter(function(t){ return t && str(t.title).trim(); }).map(function(t){
     var lvl = parseInt(t.lvl, 10);
-    return { id: String(t.id || uid()), title: str(t.title).trim(), sphere: ids.has(t.sphere) ? t.sphere : "", dir: str(t.dir, 40), lvl: lvl >= 1 && lvl <= 4 ? lvl : 0, due: okIso(t.due), step: str(t.step, 2000), repeat: REP[t.repeat] ? t.repeat : "", mday: +t.mday || 0, created: +t.created || Date.now(), doneOn: okIso(t.doneOn) };
+    return { id: String(t.id || uid()), title: str(t.title).trim(), sphere: ids.has(t.sphere) ? t.sphere : "", dir: str(t.dir, 40), lvl: lvl >= 1 && lvl <= 4 ? lvl : 0, due: okIso(t.due), step: str(t.step, 2000), repeat: REP[t.repeat] ? t.repeat : "", days: t.repeat !== "days" ? [] : okDays(t.days).length ? okDays(t.days) : [okIso(t.due) ? dow(t.due) : 1], mday: +t.mday || 0, created: +t.created || Date.now(), doneOn: okIso(t.doneOn) };
   });
   f.archive = arr(x.archive).filter(function(a){ return a && str(a.title) && okIso(a.day); }).map(function(a){
-    return { id: String(a.id || uid()), title: str(a.title), sphere: str(a.sphere, 40), dir: str(a.dir, 40), lvl: +a.lvl || 0, due: okIso(a.due), step: str(a.step, 2000), day: a.day, repeat: REP[a.repeat] ? a.repeat : "" };
+    return { id: String(a.id || uid()), title: str(a.title), sphere: str(a.sphere, 40), dir: str(a.dir, 40), lvl: +a.lvl || 0, due: okIso(a.due), step: str(a.step, 2000), day: a.day, repeat: REP[a.repeat] ? a.repeat : "", days: okDays(a.days) };
   });
   f.pins = x.pins && Array.isArray(x.pins.ids) ? { day: str(x.pins.day, 10), ids: x.pins.ids.map(String) } : f.pins;
   f.seen = x.seen && typeof x.seen === "object" ? x.seen : {};
@@ -559,12 +570,15 @@ function nextCandidate(shown){
   var seen = new Set(shown.map(function(t){ return t.id; }));
   return live().filter(function(t){ return !isDone(t) && !seen.has(t.id); }).sort(cmp)[0] || null;
 }
-/* Следующая дата повторяющегося дела, отмеченного в день mk. */
+/* Ближайший из выбранных дней недели: s или дальше вперёд (step 1) либо назад (step -1). */
+function nearestDay(days, s, step){ while(days.length && days.indexOf(dow(s)) === -1) s = addDays(s, step); return s; }
+/* Следующая дата повторяющегося дела, отмеченного в день mk. «Через день» считается от отметки. */
 function nextDue(t, mk){
   var d = t.due || mk;
-  if(t.repeat === "weekly"){ do { d = addDays(d, 7); } while(d <= mk); }
+  if(t.repeat === "weekly" || t.repeat === "biweekly"){ do { d = addDays(d, t.repeat === "weekly" ? 7 : 14); } while(d <= mk); }
   else if(t.repeat === "monthly"){ do { d = addMonth(d, t.mday); } while(d <= mk); }
-  else { d = addDays(mk > d ? mk : d, 1); if(d < today) d = today; if(t.repeat === "weekdays") d = skipWeekend(d); }
+  else if(t.repeat === "days") d = nearestDay(t.days, addDays(mk > d ? mk : d, 1), 1);
+  else { d = t.repeat === "every2" ? addDays(mk, 2) : addDays(mk > d ? mk : d, 1); if(d < today) d = today; if(t.repeat === "weekdays") d = skipWeekend(d); }
   return d;
 }
 /* Утренняя уборка: вчерашние отметки уходят в архив, повторяющиеся получают новую дату. */
@@ -574,12 +588,14 @@ function sweep(){
     if(t.doneOn && t.doneOn < today){
       moved = true;
       var s = sphereOf(t.sphere);
-      S.archive.push({ id: uid(), title: t.title, sphere: s ? s.name : "", dir: t.dir, lvl: t.lvl, due: t.due, step: t.step, day: t.doneOn, repeat: t.repeat });
+      S.archive.push({ id: uid(), title: t.title, sphere: s ? s.name : "", dir: t.dir, lvl: t.lvl, due: t.due, step: t.step, day: t.doneOn, repeat: t.repeat, days: t.days });
       if(!t.repeat) return;
       t.due = nextDue(t, t.doneOn); t.doneOn = "";
     }
     /* ежедневное, пропущенное вчера, сегодня просто сегодняшнее: вчерашнее уже не наверстать */
-    if((t.repeat === "daily" || t.repeat === "weekdays") && !t.doneOn && t.due && t.due < today){ t.due = t.repeat === "weekdays" ? skipWeekend(today) : today; moved = true; }
+    if((t.repeat === "daily" || t.repeat === "every2" || t.repeat === "weekdays") && !t.doneOn && t.due && t.due < today){ t.due = t.repeat === "weekdays" ? skipWeekend(today) : today; moved = true; }
+    /* по дням недели: наступил следующий выбранный день, значит, прошлый пропуск уже не висит */
+    if(t.repeat === "days" && !t.doneOn && t.due && t.due < today){ var last = nearestDay(t.days, today, -1); if(last > t.due){ t.due = last; moved = true; } }
     keep.push(t);
   });
   S.tasks = keep;
@@ -613,7 +629,7 @@ function bodyOf(t, noSphere){
   var dl = deadlineLabel(t);
   if(t.sphere || t.due) meta.appendChild(el("span", dl.late ? "late" : "", dl.text));
   if(dl.late){ var sm = el("span", "shef-mini"); sm.innerHTML = catSVG("awake"); sm.appendChild(document.createTextNode("Шэф принёс")); meta.appendChild(sm); }
-  if(t.repeat) meta.appendChild(el("span", "", REP[t.repeat]));
+  if(t.repeat) meta.appendChild(el("span", "", repText(t)));
   var at = isDone(t) ? null : eventTime(t);
   if(at) meta.appendChild(btn("remind", "Напомнить", function(ev){ ev.preventDefault(); ev.stopPropagation(); remind(t, at); }));
   body.appendChild(meta);
@@ -766,8 +782,28 @@ function bindDate(input, fn){
 ["idea", "ed"].forEach(function(p){
   $(p + "DirSel").addEventListener("change", function(){ var own = $(p + "DirSel").value === "__new"; $(p + "Dir").hidden = !own; if(own) $(p + "Dir").focus(); });
   $(p + "Sphere").addEventListener("change", function(){ fillDirs(p, $(p + "Sphere").value, ""); });
+  $(p + "Rep").addEventListener("change", function(){ showDays(p, repDays[p]); });
   bindDate($(p + "Date"));
 });
+/* Кнопки дней недели. Последний выбранный день не снимается, иначе делу некуда встать. */
+function dayPick(box, days, fn){
+  box.replaceChildren();
+  WEEK.forEach(function(w){
+    var b = btn("", w[1], function(){
+      var i = days.indexOf(w[0]);
+      if(i === -1) days.push(w[0]); else if(days.length > 1) days.splice(i, 1);
+      b.setAttribute("aria-pressed", days.indexOf(w[0]) !== -1 ? "true" : "false"); if(fn) fn();
+    });
+    b.setAttribute("aria-pressed", days.indexOf(w[0]) !== -1 ? "true" : "false"); b.setAttribute("aria-label", w[2]); box.appendChild(b);
+  });
+}
+var repDays = { idea: [], ed: [] };
+function showDays(p, days){
+  var on = $(p + "Rep").value === "days" && !$(p + "Rep").hidden, due = okIso($(p + "Date").value);
+  repDays[p] = okDays(days);
+  if(on && !repDays[p].length) repDays[p] = [dow(due || today)];
+  dayPick($(p + "Days"), repDays[p]); $(p + "Days").hidden = !on;
+}
 
 /* новая задача и «уже сделано» */
 function openIdea(arch){
@@ -780,7 +816,7 @@ function openIdea(arch){
   setOptions($("ideaSphere"), sphereOptions("Без сферы"), "");
   setOptions($("ideaLvl"), lvlOptions(), ""); setOptions($("ideaRep"), REP_OPTS, ""); $("ideaRep").hidden = !!arch;
   fillDirs("idea", "", "");
-  setDate($("ideaDate"), arch ? today : addDays(today, 1));
+  setDate($("ideaDate"), arch ? today : addDays(today, 1)); showDays("idea", []);
   openSheet("ideaForm");
   setTimeout(function(){ $("ideaText").focus(); }, 60);
 }
@@ -794,12 +830,16 @@ $("ideaForm").addEventListener("submit", function(ev){
     S.archive.push({ id: uid(), title: title, sphere: s ? s.name : "", dir: dir, lvl: lvl, due: due, step: "", day: due > today ? today : due, repeat: "" });
     save(); closeSheet(); render(); toast("Записано в архив"); return;
   }
-  var t = { id: uid(), title: title, sphere: sid, dir: dir, lvl: lvl, due: sid ? due : "", step: "", repeat: sid ? rep : "", mday: 0, created: Date.now(), doneOn: "" };
+  var t = { id: uid(), title: title, sphere: sid, dir: dir, lvl: lvl, due: sid ? due : "", step: "", repeat: sid ? rep : "", days: okDays(repDays.idea), mday: 0, created: Date.now(), doneOn: "" };
   settle(t); S.tasks.push(t); save(); closeSheet(); render();
   toast(!sid ? "Записано в «Идеи»" : (shown.indexOf(t) !== -1 && view === "" ? "Записано, уже в плане" : "Записано на " + (t.due === today ? "сегодня" : t.due === addDays(today, 1) ? "завтра" : short(t.due))));
 });
-/* Дата повтора: «по будням» не встаёт на выходной, «каждый месяц» помнит своё число. */
-function settle(t){
+/* Дата повтора: «по будням» не встаёт на выходной, «по дням недели» встаёт на ближайший выбранный день, «каждый месяц» помнит своё число.
+   keep: дни не менялись, значит, другую дату человек поставил нарочно, один раз. */
+function settle(t, keep){
+  if(t.repeat !== "days") t.days = [];
+  else if(!t.days.length) t.days = [dow(t.due || today)];
+  if(t.repeat === "days" && t.due && !keep) t.due = nearestDay(t.days, t.due, 1);
   if(t.repeat === "weekdays" && t.due) t.due = skipWeekend(t.due);
   t.mday = t.repeat === "monthly" && t.due ? fromIso(t.due).getDate() : 0;
 }
@@ -808,12 +848,12 @@ function settle(t){
 function openEdit(t){
   editing = t; S.seen.card = 1; save(); $("tip").hidden = true;
   var s = sphereOf(t.sphere);
-  $("edSheet").textContent = (s ? s.name : "Идеи") + (t.repeat ? " · " + REP[t.repeat] : "");
+  $("edSheet").textContent = (s ? s.name : "Идеи") + (t.repeat ? " · " + repText(t) : "");
   $("edTitle").value = t.title; $("edStep").value = t.step; $("edErr").textContent = "";
   setOptions($("edSphere"), sphereOptions("Без сферы"), t.sphere);
   fillDirs("ed", t.sphere, t.dir);
   setOptions($("edLvl"), lvlOptions(), t.lvl ? String(t.lvl) : ""); setOptions($("edRep"), REP_OPTS, t.repeat);
-  setDate($("edDate"), t.due); armed($("edDel"), false);
+  setDate($("edDate"), t.due); showDays("ed", t.days); armed($("edDel"), false);
   if(document.activeElement) document.activeElement.blur();
   openSheet("editForm");
 }
@@ -832,8 +872,8 @@ $("editForm").addEventListener("submit", function(ev){
   if(!title){ $("edErr").textContent = "Название не может быть пустым."; return; }
   if(sid && !due){ $("edErr").textContent = "Поставь день."; return; }
   if(due !== t.due) unpin(t);
-  t.title = title; t.sphere = sid; t.dir = dirValue("ed"); t.due = due; t.step = $("edStep").value.trim(); t.lvl = +$("edLvl").value || 0; t.repeat = $("edRep").value;
-  settle(t); save(); closeSheet(); render(); toast("Сохранено");
+  t.title = title; t.sphere = sid; t.dir = dirValue("ed"); t.due = due; t.step = $("edStep").value.trim(); t.lvl = +$("edLvl").value || 0; var was = repText(t); t.repeat = $("edRep").value; t.days = okDays(repDays.ed);
+  settle(t, t.repeat === "days" && was === repText(t)); save(); closeSheet(); render(); toast("Сохранено");
 });
 /* Опасная кнопка срабатывает со второго нажатия. */
 function armed(b, on, text){ if(!b.dataset.t) b.dataset.t = b.textContent; b.dataset.on = on ? "1" : ""; b.textContent = on ? text : b.dataset.t; }
@@ -894,7 +934,7 @@ function renderAll(){
 }
 function renderArch(){
   var box = $("archBox"); box.replaceChildren();
-  var list = S.tasks.filter(isDone).map(function(t){ var s = sphereOf(t.sphere); return { title: t.title, sphere: s ? s.name : "", dir: t.dir, day: today, repeat: t.repeat, today: true }; }).concat(S.archive.slice().reverse());
+  var list = S.tasks.filter(isDone).map(function(t){ var s = sphereOf(t.sphere); return { title: t.title, sphere: s ? s.name : "", dir: t.dir, day: today, repeat: t.repeat, days: t.days, today: true }; }).concat(S.archive.slice().reverse());
   if(!list.length){ box.appendChild(el("div", "empty", "Здесь появится всё сделанное.")); box.firstChild.style.marginTop = "18px"; return; }
   var by = {}; list.forEach(function(a){ (by[a.day] = by[a.day] || []).push(a); });
   Object.keys(by).sort().reverse().slice(0, 90).forEach(function(k){
@@ -905,7 +945,7 @@ function renderArch(){
       var body = el("div", "body"); body.appendChild(el("div", "title", a.title));
       var meta = el("div", "meta"), tag = [a.sphere, a.dir].filter(Boolean).join(" · ");
       if(tag) meta.appendChild(el("span", "tag", tag));
-      if(a.repeat) meta.appendChild(el("span", "", REP[a.repeat]));
+      if(a.repeat) meta.appendChild(el("span", "", repText(a)));
       if(meta.childNodes.length) body.appendChild(meta);
       line.appendChild(body);
       if(!a.today && !a.repeat) line.appendChild(btn("remind", "Вернуть", function(){
@@ -958,9 +998,11 @@ function nextDow(n, sameOk){ var d = today; if(!sameOk) d = addDays(d, 1); while
 function safeDate(y, m, d){ var x = new Date(y, m, d); return x.getMonth() === m && x.getDate() === d ? iso(x) : ""; }
 function soonest(m, d){ var y = fromIso(today).getFullYear(), v = safeDate(y, m, d); return v && v < today ? safeDate(y + 1, m, d) : v; }
 function nextMonthDay(n){ if(n < 1 || n > 31) return ""; var d = today; for(var i = 0; i < 62; i++, d = addDays(d, 1)) if(fromIso(d).getDate() === n) return d; return ""; }
-/* Понимает срок в конце строки: «завтра», «в пятницу», «до 15.01», «15 января», «каждый день», «по будням», «каждый вторник». */
+var WDS = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"], WS = "(?:" + WDS.join("|") + ")";
+function daysIn(s){ var re = new RegExp(WD + "|" + WS, "gi"), m, out = []; while((m = re.exec(s))) out.push(m[1] ? STEMS.indexOf(m[1].toLowerCase()) : WDS.indexOf(m[0].toLowerCase())); return okDays(out); }
+/* Понимает срок в конце строки: «завтра», «в пятницу», «до 15.01», «15 января», «каждый день», «через день», «по будням», «каждый вторник», «по средам и субботам», «пн, ср, пт». */
 function parseWhen(line){
-  var title = line.trim(), out = { title: title, due: "", repeat: "" };
+  var title = line.trim(), out = { title: title, due: "", repeat: "", days: [] };
   function tail(re, fn){
     var m = new RegExp("(^|[\\s,(])" + re + "[.!)\\s]*$", "i").exec(title);
     if(!m) return false;
@@ -971,9 +1013,12 @@ function parseWhen(line){
   }
   var idx = function(stem){ return STEMS.indexOf(String(stem).toLowerCase()); };
   tail("(?:каждый день|ежедневно|каждое утро|каждый вечер)", function(){ out.repeat = "daily"; out.due = today; }) ||
-  tail("(?:по будням|каждый будний день)", function(){ out.repeat = "weekdays"; out.due = skipWeekend(today); }) ||
+  tail("(?:через день|через сутки|(?:раз в|каждые) (?:2|два) дня)", function(){ out.repeat = "every2"; out.due = today; }) ||
+  tail("(?:по будням|каждый будний день|пн\\s*[-–—]\\s*пт)", function(){ out.repeat = "weekdays"; out.due = skipWeekend(today); }) ||
+  tail("(?:(?:кажд[а-яё]+|по)\\s+" + WD + "(?:(?:\\s*,\\s*|\\s+и\\s+|\\s+)(?:кажд[а-яё]+\\s+|по\\s+)?" + WD + ")+|(?:по\\s+)?" + WS + "(?:(?:\\s*[,/]\\s*|\\s+и\\s+|\\s+)" + WS + ")+)", function(m){ out.days = daysIn(m[0]); out.repeat = "days"; out.due = nearestDay(out.days, today, 1); }) ||
   tail("(?:кажд[а-яё]+|по)\\s+" + WD, function(m){ out.repeat = "weekly"; out.due = nextDow(idx(m[2]), true); }) ||
   tail("(?:каждую неделю|раз в неделю|еженедельно)", function(){ out.repeat = "weekly"; }) ||
+  tail("(?:раз в|каждые) (?:2|две) недели", function(){ out.repeat = "biweekly"; }) ||
   tail("(?:каждый месяц|раз в месяц|ежемесячно)", function(){ out.repeat = "monthly"; }) ||
   tail("(?:до |к |на )?послезавтра", function(){ out.due = addDays(today, 2); }) ||
   tail("(?:до |к |на )?завтра", function(){ out.due = addDays(today, 1); }) ||
@@ -992,7 +1037,7 @@ function obItems(){
       line = line.replace(/^\s*(?:[•*\-–—]+|\d+[.)])\s+/, "").trim();
       if(!line || seen[line]) return; seen[line] = 1;
       var key = s.name + "|" + line, it = o.items[key];
-      if(!it){ var p = parseWhen(line); it = o.items[key] = { title: cap(p.title).slice(0, 200), lvl: 3, due: p.due, repeat: p.repeat, auto: !p.due }; }
+      if(!it){ var p = parseWhen(line); it = o.items[key] = { title: cap(p.title).slice(0, 200), lvl: 3, due: p.due, repeat: p.repeat, days: p.days, auto: !p.due }; }
       list.push({ it: it, s: s, si: si, order: list.length });
     });
   });
@@ -1021,7 +1066,7 @@ function finishOb(){
   var base = Date.now();
   list.forEach(function(x, i){
     var s = S.spheres.filter(function(y){ return y.name.toLowerCase() === x.s.name.toLowerCase(); })[0];
-    var t = { id: uid(), title: x.it.title, sphere: s ? s.id : "", dir: "", lvl: x.it.lvl, due: x.it.due || today, step: "", repeat: x.it.repeat, mday: 0, created: base + i, doneOn: "" };
+    var t = { id: uid(), title: x.it.title, sphere: s ? s.id : "", dir: "", lvl: x.it.lvl, due: x.it.due || today, step: "", repeat: x.it.repeat, days: okDays(x.it.days), mday: 0, created: base + i, doneOn: "" };
     settle(t); S.tasks.push(t);
   });
   if(!S.startedAt) S.startedAt = today;
@@ -1120,7 +1165,7 @@ function renderOb(){
   }
 
   if(o.step === 4){
-    head("Выгрузи всё из головы", "Каждое дело с новой строки. Можно сразу со сроком: «завтра», «в пятницу», «до 15.01», «каждый день».");
+    head("Выгрузи всё из головы", "Каждое дело с новой строки. Можно сразу со сроком: «завтра», «в пятницу», «до 15.01», «каждый день», «через день».");
     var cnt = el("p", "note"), nextB;
     var recount = function(){
       var n = obItems().length;
@@ -1167,8 +1212,10 @@ function renderOb(){
       setDate(inp, x.it.due);
       bindDate(inp, function(v){ if(v){ x.it.due = v; x.it.auto = false; save(); } });
       var sel = el("select"); setOptions(sel, REP_OPTS, x.it.repeat); sel.setAttribute("aria-label", "Повтор: " + x.it.title);
-      sel.addEventListener("change", function(){ x.it.repeat = sel.value; x.it.auto = false; save(); });
-      line.appendChild(lab); line.appendChild(sel); r.appendChild(line);
+      var dw = el("div", "seg"); dw.setAttribute("role", "group"); dw.setAttribute("aria-label", "Дни недели: " + x.it.title);
+      var days = function(){ x.it.days = okDays(x.it.days); if(x.it.repeat === "days" && !x.it.days.length) x.it.days = [dow(x.it.due || today)]; dw.hidden = x.it.repeat !== "days"; dayPick(dw, x.it.days, save); };
+      sel.addEventListener("change", function(){ x.it.repeat = sel.value; x.it.auto = false; days(); save(); });
+      days(); line.appendChild(lab); line.appendChild(sel); r.appendChild(line); r.appendChild(dw);
     });
     body.appendChild(say("Не успеешь, ничего не сгорит. Утром я принесу это дело снова."));
     navs("Дальше", true, function(){ step(7); });

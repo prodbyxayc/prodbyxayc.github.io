@@ -96,6 +96,7 @@ button.solid{background:var(--accent);color:var(--on-accent);font-weight:600}
 button.ghost{background:var(--surface);color:var(--ink)}
 button.danger{background:transparent;color:var(--late)}
 button.link{background:transparent;padding:8px 6px}
+.in .acts{margin:2px 0 12px}
 .made{margin:14px 0 0;text-align:center;font-size:14px}
 .made a{display:inline-block;padding:10px 12px;color:var(--muted);text-decoration:none}
 .made b{font-weight:600;color:var(--accent)}
@@ -413,6 +414,7 @@ var HELP = [
   ["Повторы и напоминания", ["Повторяющееся дело после отметки само встаёт на следующий раз: каждый день, через день, по будням, по выбранным дням недели, раз в неделю, раз в 2 недели или раз в месяц. «Через день» считается от последней отметки. Пропуск не страшен: дело просто подождёт тебя сегодня.", "Начни название со времени, например «14:00 стрижка», и появится кнопка «Напомнить». Она отдаст файл для календаря с сигналом за 15 минут."]],
   ["Правила Планчика", ["@rules"]],
   ["Кто такой Шэф", ["Шотландский элегантный фраер. Спит, пока нет галочек, просыпается от первой и доволен, когда сделано всё.", "За несделанное не ругает никогда."]],
+  ["Число на значке", ["На значке видно, сколько дел осталось на сегодня, вместе с просроченными. Те, что Планчик добрал до пяти, не считаются. Отметишь всё, и число пропадёт.", "Нужно, чтобы Планчик стоял на экране «Домой» или в Доке. Айфон ждёт ещё разрешения на уведомления, без него он число не показывает. Самих уведомлений Планчик не присылает.", "@badge", "На Маке поставь Планчик из Chrome, кнопка есть под планом, или из Safari: «Файл», «Добавить в Dock». На андроиде числа не будет, сайтам он этого не разрешает.", "Число меняется, когда Планчик открыт. Закрытый он ночью его не пересчитает."]],
   ["Как поставить на телефон", ["Айфон: открой Планчик в Safari, нажми «Поделиться», потом «На экран Домой». Андроид: меню браузера, «Установить приложение».", "Дела в браузере и на экране «Домой» хранятся отдельно. Поэтому лучше поставить сразу, а если дела уже записаны, перенеси их копией."]]
 ];
 var RULES = [
@@ -528,6 +530,7 @@ function save(){
   if(memOnly) return;
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }
   catch(e){ memOnly = true; banner(); }
+  badge();
 }
 function task(id){ for(var i = 0; i < S.tasks.length; i++) if(S.tasks[i].id === id) return S.tasks[i]; return null; }
 function sphereOf(id){ for(var i = 0; i < S.spheres.length; i++) if(S.spheres[i].id === id) return S.spheres[i]; return null; }
@@ -601,6 +604,26 @@ function sweep(){
   S.tasks = keep;
   if(S.archive.length > 3000) S.archive = S.archive.slice(-3000);
   if(moved) save();
+}
+/* Число на значке: неотмеченные дела со сроком сегодня или раньше. Добранные до пяти и взятые сверх плана не считаются. Пробный режим значок не трогает. */
+var badgeWas = -1;
+function leftToday(){ var d = iso(now()); return live().filter(function(t){ return !isDone(t) && t.due && t.due <= d; }).length; }
+function badge(again){
+  if(DEMO || !navigator.setAppBadge) return;
+  var n = leftToday(); if(n === badgeWas && !again) return;
+  badgeWas = n;
+  try{ var p = n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); if(p && p.catch) p.catch(function(){ badgeWas = -1; }); }catch(e){ badgeWas = -1; }
+}
+/* Safari показывает число только после разрешения на уведомления, Chrome и Edge обходятся без него. */
+function badgeState(){
+  if(DEMO || !navigator.setAppBadge || !("Notification" in window)) return "";
+  var app = navigator.standalone === true || !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  if(!app || navigator.userAgentData || /Chrom(e|ium)\//.test(navigator.userAgent)) return "";
+  return Notification.permission;
+}
+function askBadge(then){
+  var got = function(p){ badge(true); toast(p === "granted" ? "Готово, число на значке" : "Хорошо, без числа"); then(); };
+  try{ Notification.requestPermission().then(got, function(){ got(""); }); }catch(e){ got(""); }
 }
 function turnDay(){
   var d = iso(now());
@@ -965,19 +988,25 @@ function legend(){
   return ul;
 }
 function renderHelp(){
-  var box = $("helpBox"); if(box.childNodes.length) return;
+  var box = $("helpBox"); if(box.childNodes.length){ badgeHelp(); return; }
   HELP.forEach(function(h, i){
     var d = el("details", "card"); if(!i) d.open = true;
     d.appendChild(el("summary", "", h[0]));
     var inn = el("div", "in");
     h[1].forEach(function(p){
       if(p === "@legend") inn.appendChild(legend());
+      else if(p === "@badge"){ var bb = el("div", "acts"); bb.id = "badgeBox"; inn.appendChild(bb); }
       else if(p === "@rules"){ var ul = el("ul", "how"); RULES.forEach(function(r){ var li = el("li"); li.appendChild(el("b", "", r[0])); li.appendChild(el("div", "note", r[1])).style.margin = "2px 0 0"; ul.appendChild(li); }); inn.appendChild(ul); }
       else inn.appendChild(el("p", "", p));
     });
     d.appendChild(inn); box.appendChild(d);
   });
-  $("vHelp").appendChild(madeBy());
+  $("vHelp").appendChild(madeBy()); badgeHelp();
+}
+function badgeHelp(){
+  var box = $("badgeBox"), st = badgeState(); box.replaceChildren(); box.hidden = st !== "default" && st !== "denied";
+  if(st === "default") box.appendChild(btn("", "Показывать число", function(){ askBadge(badgeHelp); }));
+  if(st === "denied") box.appendChild(el("span", "note", "Сейчас уведомления для Планчика выключены. Включить их можно в настройках устройства: «Уведомления», «Планчик»."));
 }
 
 /* ---------- знакомство ----------
@@ -1234,6 +1263,10 @@ function renderOb(){
     var hc = el("div", "card"), ul = el("ul", "how");
     ["Утром ждут дела на сегодня и те, что остались. Если их меньше пяти, добавлю ближайшие.", "Нажми на дело, когда оно сделано. Подержи подольше, и откроется карточка: день, LVL, подробности.", "Плюс внизу записывает новое дело. Галочка рядом записывает то, что уже сделано.", "Отметишь всё, и день закрыт. Сразу увидишь, что на завтра."].forEach(function(x){ ul.appendChild(el("li", "", x)); });
     hc.appendChild(ul); body.appendChild(hc);
+    if(badgeState() === "default"){
+      var bc = el("div", "card"); bc.id = "obBadge"; bc.appendChild(el("p", "", "На значке может быть видно, сколько дел осталось на сегодня. Устройство спросит про уведомления, но присылать я ничего не буду, только число."));
+      var ba = el("div", "acts"); ba.appendChild(btn("", "Показывать число", function(){ askBadge(function(){ bc.remove(); }); })); bc.appendChild(ba); body.appendChild(bc);
+    }
     body.appendChild(say("Забудешь, что к чему, загляни в «Справку» под планом. Там всё это написано.", "happy"));
     body.appendChild(madeBy());
     nav.appendChild(btn("ghost", "Назад", function(){ step(n ? 6 : 4); }));
@@ -1259,6 +1292,7 @@ function render(){
   var ob = !!S.ob;
   document.body.classList.toggle("in-ob", ob);
   $("vOb").hidden = !ob;
+  badge();
   Object.keys(VIEWS).forEach(function(k){ $(VIEWS[k]).hidden = ob || k !== view; });
   $("fab").hidden = $("fab2").hidden = ob || view === "archive" || view === "help";
   if(ob){ renderOb(); return; }
@@ -1321,7 +1355,7 @@ window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); 
 $("install").addEventListener("click", function(){ if(installEvent){ installEvent.prompt(); installEvent = null; $("install").hidden = true; } });
 function busy(){ return !!editing || SHEETS.some(function(s){ return !$(s).hidden; }); }
 function wake(){ if(!S.ob && !busy() && turnDay()) render(); }
-document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") wake(); });
+document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible"){ wake(); badge(true); } });
 setInterval(wake, 30000);
 window.addEventListener("storage", function(e){ if(e.key === KEY && !busy()){ load(); render(); } });
 
